@@ -192,3 +192,14 @@ CREATE TABLE IF NOT EXISTS aliado (
 
 CREATE INDEX IF NOT EXISTS idx_aliado_publico
 	ON aliado (ativo, ordem_exibicao, nome);
+
+CREATE TABLE IF NOT EXISTS acesso_pagina_diario (
+	data_acesso TEXT NOT NULL,
+	pagina_chave TEXT NOT NULL,
+	quantidade INTEGER NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
+	atualizado_em TEXT NOT NULL,
+	PRIMARY KEY (data_acesso, pagina_chave)
+);
+
+CREATE INDEX IF NOT EXISTS idx_acesso_pagina_chave
+	ON acesso_pagina_diario (pagina_chave, data_acesso);

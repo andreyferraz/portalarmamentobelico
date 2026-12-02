@@ -7,6 +7,7 @@ import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -15,6 +16,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Value("${upload.dir}")
     private String uploadDir;
+
+    private final RegistroAcessoInterceptor registroAcessoInterceptor;
+
+    public WebMvcConfig(RegistroAcessoInterceptor registroAcessoInterceptor) {
+        this.registroAcessoInterceptor = registroAcessoInterceptor;
+    }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
@@ -26,5 +33,27 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations(location)
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(registroAcessoInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns(
+                        "/admin",
+                        "/admin/**",
+                        "/css/**",
+                        "/js/**",
+                        "/assets/**",
+                        "/img/**",
+                        "/static/**",
+                        "/uploads/**",
+                        "/vendor/**",
+                        "/webjars/**",
+                        "/api/**",
+                        "/login",
+                        "/logout",
+                        "/favicon.ico",
+                        "/error");
     }
 }

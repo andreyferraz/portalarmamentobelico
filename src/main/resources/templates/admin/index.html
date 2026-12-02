@@ -260,6 +260,85 @@
           </div>
         </section>
 
+        <!-- Acessos por Página (Audiência do Portal) -->
+        <section class="panel-card analytics-panel" id="acessos-painel" aria-labelledby="analytics-heading"
+          th:if="${painelAcessos != null}">
+          <div class="panel-toolbar analytics-toolbar">
+            <div>
+              <h2 class="section-title" id="analytics-heading">Acessos por Página</h2>
+              <span class="kpi-meta">
+                Pageviews reais de visitantes • Bots e acessos do admin ignorados
+              </span>
+            </div>
+
+            <nav class="period-pills" aria-label="Período de visualização de acessos">
+              <a th:each="p : ${painelAcessos.periodosDisponiveis}"
+                th:href="@{/admin(periodo=${p.codigo})} + '#acessos-painel'"
+                class="period-pill"
+                th:classappend="${p == painelAcessos.periodoSelecionado} ? ' is-active' : ''"
+                th:attr="aria-current=${p == painelAcessos.periodoSelecionado} ? 'page' : null"
+                th:text="${p.rotulo}">Últimos 30 dias</a>
+            </nav>
+          </div>
+
+          <div class="access-summary-strip">
+            <div class="access-summary-item">
+              <span class="kpi-label">Total de acessos</span>
+              <strong class="access-summary-value"
+                th:text="${#numbers.formatInteger(painelAcessos.totalAcessos, 1, 'POINT')}">0</strong>
+              <span class="kpi-meta" th:text="${painelAcessos.periodoSelecionado.rotulo}">Últimos 30 dias</span>
+            </div>
+
+            <div class="access-summary-item">
+              <span class="kpi-label">Página mais acessada</span>
+              <strong class="access-summary-value access-summary-value--text"
+                th:text="${painelAcessos.paginaLider != null ? painelAcessos.paginaLider.pagina.rotulo : 'Sem acessos ainda'}">
+                Sem acessos ainda
+              </strong>
+              <span class="kpi-meta"
+                th:text="${painelAcessos.paginaLider != null ? #numbers.formatInteger(painelAcessos.paginaLider.quantidade, 1, 'POINT') + ' acessos (' + painelAcessos.paginaLider.percentualFormatado + ' do total)' : 'Aguardando visitas públicas no período'}">
+                Aguardando visitas públicas no período
+              </span>
+            </div>
+
+            <div class="access-summary-item">
+              <span class="kpi-label">Seções visitadas</span>
+              <strong class="access-summary-value"
+                th:text="${painelAcessos.paginasComAcesso + ' / ' + painelAcessos.totalPaginasMonitoradas}">0 / 11</strong>
+              <span class="kpi-meta">Páginas com pelo menos 1 acesso</span>
+            </div>
+          </div>
+
+          <div class="access-chart-body">
+            <ol class="access-chart-list" aria-label="Ranking das 11 páginas públicas por quantidade de acessos">
+              <li class="access-chart-row"
+                th:each="item : ${painelAcessos.ranking}"
+                th:classappend="${item.quantidade == 0} ? ' is-zero' : (${item.posicao == 1} ? ' is-leader' : '')">
+                <div class="access-row-info">
+                  <span class="access-row-rank" th:text="'#' + ${item.posicao}">#1</span>
+                  <div class="access-row-titles">
+                    <span class="access-row-label" th:text="${item.pagina.rotulo}">Início</span>
+                    <code class="access-row-route" th:text="${item.pagina.rotaExibicao}">/</code>
+                  </div>
+                </div>
+
+                <div class="access-row-bar-wrap">
+                  <svg class="access-chart-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="access-bar-track" x="0" y="0" width="100" height="10" rx="2"></rect>
+                    <rect class="access-bar-fill" x="0" y="0" th:attr="width=${item.larguraBarraSvg}" height="10" rx="2"></rect>
+                  </svg>
+                </div>
+
+                <div class="access-row-stats">
+                  <span class="access-row-count"
+                    th:text="${#numbers.formatInteger(item.quantidade, 1, 'POINT')}">0</span>
+                  <span class="access-row-pct" th:text="${item.percentualFormatado}">0,0%</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
         <!-- Acesso rápido aos módulos -->
         <section aria-labelledby="modules-heading">
           <div class="section-header">
