@@ -50,9 +50,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     Tema (light / dark seguindo <meta name="color-scheme">)
+     Tema (light / dark sincronizado em :root, data-theme e <meta name="color-scheme">)
      ------------------------------------------------------------------------ */
   const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeSunIcon = themeToggleBtn?.querySelector(".theme-icon-sun") || null;
+  const themeMoonIcon = themeToggleBtn?.querySelector(".theme-icon-moon") || null;
 
   function getEffectiveScheme() {
     const stored = readStorage(STORAGE_KEYS.colorScheme);
@@ -65,20 +67,36 @@
   function syncThemeUI() {
     if (!themeToggleBtn || !themeToggleLabel) return;
     const effective = getEffectiveScheme();
-    const nextLabel = effective === "dark" ? "Tema claro" : "Tema escuro";
+    const isDark = effective === "dark";
+    const nextLabel = isDark ? "Tema claro" : "Tema escuro";
     themeToggleLabel.textContent = nextLabel;
     themeToggleBtn.setAttribute("aria-label", `Alternar para ${nextLabel.toLowerCase()}`);
+    themeToggleBtn.setAttribute("title", nextLabel);
+    themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+    if (themeSunIcon) {
+      themeSunIcon.hidden = !isDark;
+    }
+    if (themeMoonIcon) {
+      themeMoonIcon.hidden = isDark;
+    }
   }
 
   function applyColorScheme(value) {
+    const scheme = value === "light" || value === "dark" ? value : "light dark";
     if (colorSchemeMeta) {
-      colorSchemeMeta.content = value || "light dark";
+      colorSchemeMeta.content = scheme;
+    }
+    document.documentElement.style.colorScheme = scheme;
+    if (scheme === "light" || scheme === "dark") {
+      document.documentElement.dataset.theme = scheme;
+    } else {
+      document.documentElement.removeAttribute("data-theme");
     }
     syncThemeUI();
   }
 
   if (themeToggleBtn) {
-    syncThemeUI();
+    applyColorScheme(readStorage(STORAGE_KEYS.colorScheme));
     themeToggleBtn.addEventListener("click", () => {
       const systemScheme = darkMediaQuery.matches ? "dark" : "light";
       const targetScheme = getEffectiveScheme() === "dark" ? "light" : "dark";
@@ -92,7 +110,12 @@
       }
     });
 
-    darkMediaQuery.addEventListener("change", syncThemeUI);
+    if (typeof darkMediaQuery.addEventListener === "function") {
+      darkMediaQuery.addEventListener("change", syncThemeUI);
+    } else if (typeof darkMediaQuery.addListener === "function") {
+      darkMediaQuery.addListener(syncThemeUI);
+    }
+
     window.addEventListener("storage", (event) => {
       if (event.key === STORAGE_KEYS.colorScheme) {
         applyColorScheme(event.newValue || "light dark");

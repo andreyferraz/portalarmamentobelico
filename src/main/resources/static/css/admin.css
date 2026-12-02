@@ -72,16 +72,19 @@
   --adm-shadow-md: 0 8px 24px rgb(0 0 0 / 0.14);
 }
 
+:root[data-theme="dark"],
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 }
 
+:root[data-theme="light"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
 }
 
 /* Fallback de tema escuro para navegadores sem suporte a light-dark() */
 @supports not (color: light-dark(white, black)) {
+  :root[data-theme="dark"],
   :root:has(> head > meta[name="color-scheme"][content="dark"]) {
     --adm-bg: #111214;
     --adm-surface: #181a1e;
@@ -106,7 +109,7 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
       --adm-bg: #111214;
       --adm-surface: #181a1e;
       --adm-surface-subtle: #202329;
@@ -428,6 +431,40 @@ textarea {
 .sidebar-action:hover {
   background-color: var(--adm-surface-subtle);
   color: var(--adm-text);
+}
+
+/* Ícone do alternador de tema: exibe lua no tema claro e sol no tema escuro */
+#theme-toggle-btn .theme-icon-sun {
+  display: none;
+}
+
+#theme-toggle-btn .theme-icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] #theme-toggle-btn .theme-icon-sun,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #theme-toggle-btn .theme-icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] #theme-toggle-btn .theme-icon-moon,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #theme-toggle-btn .theme-icon-moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) #theme-toggle-btn .theme-icon-sun {
+    display: block;
+  }
+
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) #theme-toggle-btn .theme-icon-moon {
+    display: none;
+  }
+}
+
+#theme-toggle-btn .theme-icon-sun[hidden],
+#theme-toggle-btn .theme-icon-moon[hidden] {
+  display: none;
 }
 
 /* Estado colapsado (apenas desktop — nunca ocultar rótulos no drawer mobile) */
