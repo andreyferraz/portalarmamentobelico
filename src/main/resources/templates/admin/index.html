@@ -78,7 +78,7 @@
               </a>
             </li>
             <li>
-              <a th:href="@{/admin/aliados}" class="nav-link" data-module-pending="true" data-module-name="Aliados">
+              <a th:href="@{/admin/aliados}" class="nav-link">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                   <circle cx="9" cy="7" r="4"></circle>
@@ -372,14 +372,14 @@
                   </span>
                   <h3 class="module-card-title">Aliados</h3>
                 </div>
-                <span class="status-badge is-neutral">CRUD</span>
+                <span class="status-badge is-success">Ativo</span>
               </div>
               <p class="module-card-desc">
                 Cadastre selos, distros e parceiros com logo opcional, descrição bilíngue, ordem de exibição e visibilidade.
               </p>
               <div class="module-card-footer">
                 <span class="module-route">/admin/aliados</span>
-                <a th:href="@{/admin/aliados}" class="btn btn-sm" data-module-pending="true" data-module-name="Aliados">Gerenciar <span class="visually-hidden">Aliados</span></a>
+                <a th:href="@{/admin/aliados}" class="btn btn-sm">Gerenciar <span class="visually-hidden">Aliados</span></a>
               </div>
             </article>
           </div>
@@ -449,8 +449,8 @@
                   <th scope="row">Aliados</th>
                   <td><code>/admin/aliados</code></td>
                   <td>Cadastro direto (PT / EN)</td>
-                  <td><span class="status-badge is-neutral">Aguardando módulo</span></td>
-                  <td><a th:href="@{/admin/aliados}" class="btn btn-sm" data-module-pending="true" data-module-name="Aliados">Abrir <span class="visually-hidden">Aliados</span></a></td>
+                  <td><span class="status-badge is-success">Ativo</span></td>
+                  <td><a th:href="@{/admin/aliados}" class="btn btn-sm">Abrir <span class="visually-hidden">Aliados</span></a></td>
                 </tr>
                 <tr id="modules-empty-row" class="table-empty-row" hidden>
                   <td colspan="5">Nenhum módulo encontrado para o filtro informado.</td>

@@ -1845,6 +1845,15 @@ h1, h2, h3, h4, .gothic-title {
   filter: grayscale(100%) contrast(120%);
 }
 
+.ally-logo-fallback {
+  font-family: var(--font-gothic);
+  font-size: 1.35rem;
+  color: #fff;
+  text-align: center;
+  line-height: 1.1;
+  word-break: break-word;
+}
+
 .ally-name {
   font-size: 1.3rem;
   color: #fff;

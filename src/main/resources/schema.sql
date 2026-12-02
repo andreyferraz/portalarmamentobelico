@@ -171,3 +171,24 @@ CREATE INDEX IF NOT EXISTS idx_indicacao_banda_chave_status
 
 CREATE INDEX IF NOT EXISTS idx_indicacao_banda_status_criado
 	ON indicacao_banda (status, criado_em DESC);
+
+CREATE TABLE IF NOT EXISTS aliado (
+	id TEXT PRIMARY KEY,
+	nome TEXT NOT NULL,
+	tipo_pt TEXT NOT NULL,
+	tipo_en TEXT,
+	localizacao_pt TEXT,
+	localizacao_en TEXT,
+	descricao_pt TEXT NOT NULL,
+	descricao_en TEXT,
+	url_site TEXT NOT NULL,
+	logo_path TEXT,
+	texto_logo TEXT,
+	ordem_exibicao INTEGER NOT NULL DEFAULT 0 CHECK (ordem_exibicao >= 0 AND ordem_exibicao <= 9999),
+	ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+	criado_em TEXT NOT NULL,
+	atualizado_em TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_aliado_publico
+	ON aliado (ativo, ordem_exibicao, nome);

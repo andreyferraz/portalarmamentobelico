@@ -56,11 +56,6 @@ public class PublicPagesController {
         return "noticias";
     }
 
-    @GetMapping("/aliados")
-    public String aliados() {
-        return "aliados";
-    }
-
     @GetMapping("/assinatura")
     public String assinatura() {
         return "assinatura";

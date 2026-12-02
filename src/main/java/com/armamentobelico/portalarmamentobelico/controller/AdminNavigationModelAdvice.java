@@ -3,6 +3,7 @@ package com.armamentobelico.portalarmamentobelico.controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.armamentobelico.portalarmamentobelico.service.AliadoService;
 import com.armamentobelico.portalarmamentobelico.service.EdicaoService;
 import com.armamentobelico.portalarmamentobelico.service.EventoService;
 import com.armamentobelico.portalarmamentobelico.service.IndicacaoBandaService;
@@ -13,7 +14,8 @@ import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
         AdminEdicaoController.class,
         AdminNoticiaController.class,
         AdminEventoController.class,
-        AdminIndicacaoController.class
+        AdminIndicacaoController.class,
+        AdminAliadoController.class
 })
 public class AdminNavigationModelAdvice {
 
@@ -21,16 +23,19 @@ public class AdminNavigationModelAdvice {
     private final NoticiaService noticiaService;
     private final EventoService eventoService;
     private final IndicacaoBandaService indicacaoBandaService;
+    private final AliadoService aliadoService;
 
     public AdminNavigationModelAdvice(
             EdicaoService edicaoService,
             NoticiaService noticiaService,
             EventoService eventoService,
-            IndicacaoBandaService indicacaoBandaService) {
+            IndicacaoBandaService indicacaoBandaService,
+            AliadoService aliadoService) {
         this.edicaoService = edicaoService;
         this.noticiaService = noticiaService;
         this.eventoService = eventoService;
         this.indicacaoBandaService = indicacaoBandaService;
+        this.aliadoService = aliadoService;
     }
 
     @ModelAttribute("totalEdicoes")
@@ -41,6 +46,11 @@ public class AdminNavigationModelAdvice {
     @ModelAttribute("totalNoticias")
     public long totalNoticias() {
         return noticiaService.contarResumoAdmin().total();
+    }
+
+    @ModelAttribute("totalAliados")
+    public long totalAliados() {
+        return aliadoService.contarResumoAdmin().total();
     }
 
     @ModelAttribute("eventosPendentes")
