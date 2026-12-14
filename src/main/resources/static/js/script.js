@@ -110,7 +110,7 @@
       nav_suggest: 'Indique uma Horda',
       suggest_tag: 'CURADORIA SUBTERRÂNEA',
       suggest_title: 'Indique uma Horda',
-      suggest_subtitle: 'Conhece alguma banda de Metal Extremo com material físico lançado que merece ser entrevistada no Armamento Bélico Zine? Envie sua indicação abaixo.',
+      suggest_subtitle: 'Conhece alguma banda de Metal Extremo com material físico lançado que gostaria de ler uma entrevista no Armamento Bélico Zine? Envie sua indicação abaixo.',
       suggest_rules_tag: 'CRITÉRIOS DO ZINE',
       suggest_rules_title: 'Orientações para Indicação de Bandas',
       suggest_form_tag: 'SUGESTÃO PARA ENTREVISTA',
