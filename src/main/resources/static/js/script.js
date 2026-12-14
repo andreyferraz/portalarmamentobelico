@@ -66,7 +66,7 @@
       archive_filter_stock: 'Apenas em Estoque',
       archive_filter_sold: 'Esgotados',
       subscription_title: 'Assine o Armamento Bélico',
-      subscription_sub: 'Receba 4 edições impressas em 12 meses, com brindes inclusos',
+      subscription_sub: 'Consolide sua jornada pela literatura underground: torne-se assinante e veja o pacto infernal ser consumado.',
       subscription_warning: 'Ainda não disponível para este idioma. No momento, as assinaturas são possíveis apenas com as edições em português do Brasil.',
       history_title: 'A Trajetória do Armamento Bélico',
       history_sub: '18 Anos de Resistência, Tinta e Morte no Underground',
@@ -2603,6 +2603,220 @@
     }
   }
 
+  // --- ASSINATURA EM ETAPAS (assinatura.html) ---
+  function initSubscriptionPage() {
+    const form = document.getElementById('subscription-form');
+    if (!form) return;
+
+    const step1 = document.getElementById('sub-step-1');
+    const step2 = document.getElementById('sub-step-2');
+    const step3 = document.getElementById('sub-step-3');
+    const termsCheck = document.getElementById('sub-terms-check');
+    const paymentRadios = Array.from(form.querySelectorAll('input[name="sub_payment"]'));
+    const addressInputs = Array.from(form.querySelectorAll('.sub-addr'));
+    const next1Btn = document.getElementById('sub-next-1');
+    const prev2Btn = document.getElementById('sub-prev-2');
+    const next2Btn = document.getElementById('sub-next-2');
+    const prev3Btn = document.getElementById('sub-prev-3');
+    const submitBtn = document.getElementById('sub-submit-btn');
+    const confirmArea = document.getElementById('sub-confirm-area');
+    const formArea = document.getElementById('subscription-form-area');
+    const stepIndicators = Array.from(document.querySelectorAll('#sub-steps-indicator li[data-step-ind]'));
+
+    if (!step1 || !step2 || !step3 || !termsCheck) return;
+
+    const steps = { 1: step1, 2: step2, 3: step3 };
+    let currentStep = 1;
+
+    const isStep1Complete = () => Boolean(termsCheck.checked);
+    const getSelectedPayment = () => {
+      const checked = paymentRadios.find(radio => radio.checked);
+      return checked ? checked.value : '';
+    };
+    const isStep2Complete = () => isStep1Complete() && Boolean(getSelectedPayment());
+    const isStep3Complete = () => isStep2Complete() && addressInputs.every(input => input.value.trim().length > 0);
+
+    const getMaxUnlockedStep = () => {
+      if (!isStep1Complete()) return 1;
+      if (!isStep2Complete()) return 2;
+      return 3;
+    };
+
+    const syncSteps = (shouldFocus = false) => {
+      const step1Done = isStep1Complete();
+      const step2Done = isStep2Complete();
+      const step3Done = isStep3Complete();
+      const maxUnlocked = getMaxUnlockedStep();
+
+      if (currentStep > maxUnlocked) {
+        currentStep = maxUnlocked;
+      }
+
+      step2.disabled = !step1Done;
+      step2.classList.toggle('is-locked', !step1Done);
+
+      step3.disabled = !step2Done;
+      step3.classList.toggle('is-locked', !step2Done);
+
+      Object.entries(steps).forEach(([numStr, fieldset]) => {
+        const stepNum = Number(numStr);
+        fieldset.hidden = stepNum !== currentStep;
+      });
+
+      if (next1Btn) next1Btn.disabled = !step1Done;
+      if (next2Btn) next2Btn.disabled = !step2Done;
+      if (submitBtn) submitBtn.disabled = !step3Done;
+
+      stepIndicators.forEach(li => {
+        const stepNum = Number(li.dataset.stepInd);
+        const unlocked = stepNum <= maxUnlocked;
+        const isActive = stepNum === currentStep;
+        const isCompleted =
+          (stepNum === 1 && step1Done && !isActive) ||
+          (stepNum === 2 && step2Done && !isActive) ||
+          (stepNum === 3 && step3Done && !isActive);
+
+        li.classList.toggle('active', isActive);
+        li.classList.toggle('is-completed', isCompleted);
+        li.classList.toggle('is-locked', !unlocked);
+
+        const tabBtn = li.querySelector('.sub-step-tab');
+        if (tabBtn) {
+          tabBtn.disabled = !unlocked;
+          if (isActive) {
+            tabBtn.setAttribute('aria-current', 'step');
+          } else {
+            tabBtn.removeAttribute('aria-current');
+          }
+        }
+      });
+
+      if (shouldFocus) {
+        const activeFieldset = steps[currentStep];
+        if (activeFieldset) {
+          const firstControl = activeFieldset.querySelector('input:not([disabled]), button:not([disabled])');
+          if (firstControl) {
+            firstControl.focus({ preventScroll: true });
+          }
+        }
+        if (formArea && typeof formArea.scrollIntoView === 'function') {
+          formArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    };
+
+    termsCheck.addEventListener('change', () => syncSteps(false));
+    paymentRadios.forEach(radio => {
+      radio.addEventListener('change', () => syncSteps(false));
+    });
+    addressInputs.forEach(input => {
+      input.addEventListener('input', () => syncSteps(false));
+    });
+
+    if (next1Btn) {
+      next1Btn.addEventListener('click', () => {
+        if (!isStep1Complete()) return;
+        currentStep = 2;
+        syncSteps(true);
+      });
+    }
+
+    if (prev2Btn) {
+      prev2Btn.addEventListener('click', () => {
+        currentStep = 1;
+        syncSteps(true);
+      });
+    }
+
+    if (next2Btn) {
+      next2Btn.addEventListener('click', () => {
+        if (!isStep2Complete()) return;
+        currentStep = 3;
+        syncSteps(true);
+      });
+    }
+
+    if (prev3Btn) {
+      prev3Btn.addEventListener('click', () => {
+        currentStep = 2;
+        syncSteps(true);
+      });
+    }
+
+    stepIndicators.forEach(li => {
+      const tabBtn = li.querySelector('.sub-step-tab');
+      if (!tabBtn) return;
+      tabBtn.addEventListener('click', () => {
+        const targetStep = Number(tabBtn.dataset.stepTarget);
+        if (targetStep >= 1 && targetStep <= getMaxUnlockedStep()) {
+          currentStep = targetStep;
+          syncSteps(true);
+        }
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!isStep3Complete()) {
+        const firstEmpty = addressInputs.find(input => input.value.trim().length === 0);
+        if (firstEmpty) firstEmpty.focus();
+        return;
+      }
+
+      const payment = getSelectedPayment();
+      const fullName = document.getElementById('sub-name')?.value.trim() || '';
+      const cep = document.getElementById('sub-cep')?.value.trim() || '';
+      const number = document.getElementById('sub-number')?.value.trim() || '';
+      const street = document.getElementById('sub-street')?.value.trim() || '';
+      const complement = document.getElementById('sub-complement')?.value.trim() || '';
+      const neighborhood = document.getElementById('sub-neighborhood')?.value.trim() || '';
+      const city = document.getElementById('sub-city')?.value.trim() || '';
+      const state = document.getElementById('sub-state')?.value.trim() || '';
+
+      let message = `*👺 SOLICITAÇÃO DE ASSINATURA ANUAL - ARMAMENTO BÉLICO 👺*\n\n`;
+      message += `Olá! Li e estou de acordo com os termos da assinatura anual (12 meses • 4 edições trimestrais + brindes).\n\n`;
+      message += `*FORMA DE PAGAMENTO:* ${payment}\n\n`;
+      message += `*ENDEREÇO DE ENTREGA:*\n`;
+      message += `• *Nome:* ${fullName}\n`;
+      message += `• *Rua:* ${street}, nº ${number}\n`;
+      if (complement) {
+        message += `• *Complemento:* ${complement}\n`;
+      }
+      message += `• *Bairro:* ${neighborhood}\n`;
+      message += `• *Cidade/UF:* ${city} - ${state}\n`;
+      message += `• *CEP:* ${cep}\n`;
+
+      const whatsappUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+
+      if (confirmArea) {
+        confirmArea.replaceChildren();
+        const box = document.createElement('div');
+        box.className = 'sub-confirm-box';
+
+        const heading = document.createElement('h3');
+        heading.className = 'pirata-title';
+        heading.textContent = 'Solicitação pronta no WhatsApp';
+
+        const desc = document.createElement('p');
+        desc.textContent = 'Caso a janela do WhatsApp não tenha aberto automaticamente, use o botão abaixo para enviar os dados ao editor.';
+
+        const link = document.createElement('a');
+        link.href = whatsappUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'btn-whatsapp-checkout';
+        link.textContent = 'Abrir WhatsApp novamente';
+
+        box.append(heading, desc, link);
+        confirmArea.appendChild(box);
+        confirmArea.hidden = false;
+      }
+    });
+
+    syncSteps(false);
+  }
+
   // --- INICIALIZAÇÃO GERAL ---
   function init() {
     // 0. Carregar configurações da loja (#store-config-data) e marcar aba ativa
@@ -2678,6 +2892,7 @@
     initEventsPage();
     initIndiquePage();
     initEditionDetailPage();
+    initSubscriptionPage();
     setupYoutubeFacades();
   }
 

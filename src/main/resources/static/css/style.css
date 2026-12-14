@@ -4596,9 +4596,17 @@ dialog::backdrop {
 .subscription-grid.single-plan { grid-template-columns: minmax(0, 520px); justify-content: center; }
 .plan-card-note { font-size: 0.85rem; color: var(--color-paper-dim); margin: 0; }
 .sub-steps-indicator { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 24px; padding: 0; }
-.sub-steps-indicator li { text-align: center; padding: 8px 4px; border: 1px solid #333; font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--color-paper-dim); }
-.sub-steps-indicator li.active { border-color: var(--color-blood-glow); color: #fff; background: rgba(163, 0, 0, 0.18); }
-.sub-step { border: 1px solid #333; padding: 18px; margin: 0 0 20px; min-width: 0; }
+.sub-steps-indicator li { border: 1px solid #333; padding: 0; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.sub-step-tab { width: 100%; background: transparent; border: 0; padding: 10px 6px; font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--color-paper-dim); cursor: pointer; transition: color 0.2s ease; }
+.sub-step-tab:disabled { cursor: not-allowed; opacity: 0.55; }
+.sub-steps-indicator li.active { border-color: var(--color-blood-glow); background: rgba(163, 0, 0, 0.18); }
+.sub-steps-indicator li.active .sub-step-tab { color: #fff; font-weight: 700; }
+.sub-steps-indicator li.is-completed { border-color: #2f7d44; background: rgba(47, 125, 68, 0.14); }
+.sub-steps-indicator li.is-completed .sub-step-tab { color: #9be7b0; }
+.sub-step { border: 1px solid #333; padding: 18px; margin: 0 0 20px; min-width: 0; animation: subStepFadeIn 0.22s ease; }
+.sub-step[hidden] { display: none; }
+@keyframes subStepFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .sub-step { animation: none; } }
 .sub-step legend { font-family: var(--font-pirata); font-size: 1.4rem; padding: 0 8px; color: var(--color-paper); }
 .sub-step.is-locked { opacity: 0.45; }
 .sub-step-locked-msg { display: none; font-size: 0.8rem; color: var(--color-paper-dim); margin: 0 0 12px; }
@@ -4607,10 +4615,20 @@ dialog::backdrop {
 .sub-terms-box ul { margin: 0; padding-left: 18px; }
 .sub-terms-box li { margin-bottom: 8px; }
 .sub-terms-accept { margin-top: 14px; }
+.sub-step-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.sub-step-actions-end { justify-content: flex-end; }
+.sub-step-actions-final .btn-whatsapp-checkout { flex: 1 1 240px; font-size: 1.05rem; padding: 14px 18px; }
+.sub-step-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; font-family: var(--font-mono); font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid #444; background: #121212; color: var(--color-paper); cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.sub-step-btn:hover:not(:disabled), .sub-step-btn:focus-visible:not(:disabled) { border-color: var(--color-blood-glow); background: rgba(163, 0, 0, 0.2); color: #fff; }
+.sub-step-btn-next { border-color: var(--color-blood); background: rgba(139, 0, 0, 0.28); color: #fff; }
+.sub-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .sub-payment-price { font-size: 0.75rem; color: var(--color-paper-dim); }
 .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 .btn-whatsapp-checkout:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-@media (max-width: 600px) { .sub-grid-2 { grid-template-columns: 1fr; } }
+#sub-confirm-area[hidden] { display: none; }
+.sub-confirm-box { border: 1px solid #2f7d44; background: rgba(47, 125, 68, 0.12); padding: 18px; margin-top: 16px; text-align: center; }
+.sub-confirm-box p { margin: 8px 0 14px; font-size: 0.9rem; color: var(--color-paper-dim); }
+@media (max-width: 600px) { .sub-grid-2 { grid-template-columns: 1fr; } .sub-step-actions { flex-direction: column-reverse; align-items: stretch; } .sub-step-btn { width: 100%; } }
 
 /* --- BOTÃO DE ACESSO RESTRITO NO FOOTER & MODAL DE LOGIN ADMIN --- */
 .footer-admin-btn {

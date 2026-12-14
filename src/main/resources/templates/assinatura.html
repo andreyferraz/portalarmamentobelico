@@ -12,9 +12,8 @@
             <span class="tape-tag blood">APOIO CONTÍNUO</span>
             <h1 class="gothic-title" data-i18n="subscription_title">Assine o Armamento Bélico</h1>
             <p class="sub-title" data-i18n="subscription_sub">
-                Receba 4 edições impressas em 12 meses, com brindes inclusos
             </p>
-            <div class="divider">☠ <span class="inverted-cross">✝</span> ☠</div>
+            <img th:src="@{/assets/divisor-edicoes.png}" alt="" class="editions-divider" aria-hidden="true">
         </div>
 
         <!-- AVISO NA VERSÃO EM INGLÊS (ASSINATURA EXCLUSIVA PARA EDIÇÕES EM PORTUGUÊS) -->
@@ -47,9 +46,15 @@
             <!-- ETAPAS -->
             <div class="sub-form-wrap" id="subscription-form-area">
                 <ol class="sub-steps-indicator" id="sub-steps-indicator" aria-label="Etapas da assinatura">
-                    <li data-step-ind="1" class="active">1. Termos</li>
-                    <li data-step-ind="2">2. Pagamento</li>
-                    <li data-step-ind="3">3. Endereço</li>
+                    <li data-step-ind="1" class="active">
+                        <button type="button" class="sub-step-tab" data-step-target="1" aria-current="step">1. Termos</button>
+                    </li>
+                    <li data-step-ind="2" class="is-locked">
+                        <button type="button" class="sub-step-tab" data-step-target="2" disabled>2. Pagamento</button>
+                    </li>
+                    <li data-step-ind="3" class="is-locked">
+                        <button type="button" class="sub-step-tab" data-step-target="3" disabled>3. Endereço</button>
+                    </li>
                 </ol>
 
                 <form id="subscription-form" novalidate>
@@ -86,10 +91,15 @@
                             <input type="checkbox" id="sub-terms-check">
                             <label for="sub-terms-check">Li e estou de acordo com os termos da assinatura.</label>
                         </div>
+                        <div class="sub-step-actions sub-step-actions-end">
+                            <button type="button" id="sub-next-1" class="sub-step-btn sub-step-btn-next" disabled>
+                                Próxima etapa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </fieldset>
 
                     <!-- ETAPA 2 -->
-                    <fieldset class="sub-step is-locked" id="sub-step-2" disabled>
+                    <fieldset class="sub-step is-locked" id="sub-step-2" disabled hidden>
                         <legend>Etapa 2 — Forma de Pagamento</legend>
                         <p class="sub-step-locked-msg">Aceite os termos para liberar esta etapa.</p>
                         <div class="cart-payment-options">
@@ -110,10 +120,18 @@
                                 </span>
                             </label>
                         </div>
+                        <div class="sub-step-actions">
+                            <button type="button" id="sub-prev-2" class="sub-step-btn sub-step-btn-prev">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar
+                            </button>
+                            <button type="button" id="sub-next-2" class="sub-step-btn sub-step-btn-next" disabled>
+                                Próxima etapa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </fieldset>
 
                     <!-- ETAPA 3 -->
-                    <fieldset class="sub-step is-locked" id="sub-step-3" disabled>
+                    <fieldset class="sub-step is-locked" id="sub-step-3" disabled hidden>
                         <legend>Etapa 3 — Endereço Completo</legend>
                         <p class="sub-step-locked-msg">Escolha a forma de pagamento para liberar esta etapa.</p>
 
@@ -162,14 +180,16 @@
                             </div>
                         </div>
 
-                        <div style="margin-top: 25px;">
-                            <button type="submit" id="sub-submit-btn" class="btn-whatsapp-checkout"
-                                style="width: 100%; font-size: 1.1rem; padding: 15px;" disabled>
+                        <div class="sub-step-actions sub-step-actions-final">
+                            <button type="button" id="sub-prev-3" class="sub-step-btn sub-step-btn-prev">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar
+                            </button>
+                            <button type="submit" id="sub-submit-btn" class="btn-whatsapp-checkout" disabled>
                                 <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Solicitar Assinatura
                             </button>
-                            <p class="cart-checkout-note" style="margin-top: 8px;">Seus dados serão enviados ao editor
-                                via WhatsApp.</p>
                         </div>
+                        <p class="cart-checkout-note" style="margin-top: 8px;">Seus dados serão enviados ao editor
+                            via WhatsApp.</p>
                     </fieldset>
                 </form>
 
