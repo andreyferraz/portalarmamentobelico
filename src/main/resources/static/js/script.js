@@ -2893,7 +2893,121 @@
     initIndiquePage();
     initEditionDetailPage();
     initSubscriptionPage();
+    initHistoryEditionsSlider();
     setupYoutubeFacades();
+  }
+
+  function initHistoryEditionsSlider() {
+    const slider = document.getElementById('history-editions-slider');
+    if (!slider) return;
+
+    const slides = Array.from(slider.querySelectorAll('.history-slide'));
+    if (slides.length <= 1) return;
+
+    const dots = Array.from(slider.querySelectorAll('.history-slider-dot'));
+    const prevBtn = slider.querySelector('[data-slider-prev]');
+    const nextBtn = slider.querySelector('[data-slider-next]');
+    const currentCounter = slider.querySelector('[data-slider-current]');
+    const parsedInterval = Number.parseInt(slider.dataset.autoplayMs || '4500', 10);
+    const intervalMs = Number.isFinite(parsedInterval) && parsedInterval >= 1500 ? parsedInterval : 4500;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let currentIndex = slides.findIndex((slide) => slide.classList.contains('is-active'));
+    if (currentIndex < 0) currentIndex = 0;
+
+    let timerId = null;
+
+    function goToSlide(targetIndex) {
+      const total = slides.length;
+      currentIndex = ((targetIndex % total) + total) % total;
+
+      slides.forEach((slide, idx) => {
+        const isActive = idx === currentIndex;
+        slide.classList.toggle('is-active', isActive);
+        slide.setAttribute('aria-hidden', String(!isActive));
+      });
+
+      dots.forEach((dot, idx) => {
+        const isActive = idx === currentIndex;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-current', String(isActive));
+      });
+
+      if (currentCounter) {
+        currentCounter.textContent = String(currentIndex + 1);
+      }
+    }
+
+    function stopAutoplay() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startAutoplay() {
+      if (prefersReducedMotion || document.hidden) return;
+      stopAutoplay();
+      timerId = window.setInterval(() => {
+        goToSlide(currentIndex + 1);
+      }, intervalMs);
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        goToSlide(currentIndex - 1);
+        startAutoplay();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        goToSlide(currentIndex + 1);
+        startAutoplay();
+      });
+    }
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const target = Number.parseInt(dot.dataset.slideTo || '0', 10);
+        if (Number.isFinite(target)) {
+          goToSlide(target);
+          startAutoplay();
+        }
+      });
+    });
+
+    slider.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goToSlide(currentIndex - 1);
+        startAutoplay();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goToSlide(currentIndex + 1);
+        startAutoplay();
+      }
+    });
+
+    slider.addEventListener('mouseenter', stopAutoplay);
+    slider.addEventListener('mouseleave', startAutoplay);
+    slider.addEventListener('focusin', stopAutoplay);
+    slider.addEventListener('focusout', (event) => {
+      if (!slider.contains(event.relatedTarget)) {
+        startAutoplay();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAutoplay();
+      } else {
+        startAutoplay();
+      }
+    });
+
+    goToSlide(currentIndex);
+    startAutoplay();
   }
 
   // Expõe API para ser chamada por atributos inline (onclick)

@@ -13,6 +13,7 @@ import com.armamentobelico.portalarmamentobelico.utils.PublicJsonUtils;
 public class PublicPagesController {
 
     private static final int LIMITE_DESTAQUES_HOME = 4;
+    private static final int LIMITE_SLIDE_HISTORIA = 6;
 
     private final EdicaoService edicaoService;
     private final NoticiaService noticiaService;
@@ -33,7 +34,9 @@ public class PublicPagesController {
     }
 
     @GetMapping("/historia")
-    public String historia() {
+    public String historia(Model model) {
+        model.addAttribute("bodyClass", "page-historia");
+        model.addAttribute("ultimasEdicoes", edicaoService.listarUltimasPublicadas(LIMITE_SLIDE_HISTORIA));
         return "historia";
     }
 

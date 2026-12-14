@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -623,6 +624,29 @@ public class EdicaoService {
     public Map<String, List<EdicaoCatalogoItemDTO>> listarDestaquesHomePorIdioma(int limite) {
         int limiteSeguro = Math.max(0, limite);
         return montarCatalogoPorIdioma(true, limiteSeguro);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EdicaoCatalogoItemDTO> listarUltimasPublicadas(int limite) {
+        int limiteSeguro = Math.max(0, limite);
+        if (limiteSeguro == 0) {
+            return List.of();
+        }
+        List<Edicao> publicadas = edicaoRepository.findByPublicadoTrueOrderByNumeroEdicaoDesc();
+        if (publicadas.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, List<EdicaoEntrevista>> entrevistasPorEdicao = new HashMap<>();
+        for (EdicaoEntrevista ent : entrevistaRepository.findAllByOrderByEdicaoIdAscOrdemAsc()) {
+            entrevistasPorEdicao.computeIfAbsent(ent.getEdicaoId(), k -> new ArrayList<>()).add(ent);
+        }
+        return publicadas.stream()
+                .sorted(Comparator
+                        .comparing(Edicao::getCriadoEm, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(Edicao::getNumeroEdicao, Comparator.nullsLast(Comparator.reverseOrder())))
+                .limit(limiteSeguro)
+                .map(edicao -> toCatalogoItemDTO(edicao, entrevistasPorEdicao.getOrDefault(edicao.getId(), List.of())))
+                .toList();
     }
 
     private Map<String, List<EdicaoCatalogoItemDTO>> montarCatalogoPorIdioma(boolean apenasEmEstoque, int limitePorIdioma) {

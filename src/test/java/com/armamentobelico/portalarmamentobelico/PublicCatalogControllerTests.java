@@ -153,4 +153,32 @@ class PublicCatalogControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("{\"pt\":[],\"en\":[]}")));
     }
+
+    @Test
+    void deveRenderizarHistoriaComSlideDinamicoDasUltimasEdicoesPublicadas() throws Exception {
+        cadastrar(51, IdiomaEdicao.PT, "25.00", StatusEstoque.SOLDOUT, true);
+        cadastrar(52, IdiomaEdicao.PT, "25.00", StatusEstoque.AVAILABLE, true);
+        cadastrar(53, IdiomaEdicao.PT, "30.00", StatusEstoque.LOW, true);
+        cadastrar(54, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, false); // rascunho não deve aparecer
+
+        mockMvc.perform(get("/historia"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("class=\"page-historia\"")))
+                .andExpect(content().string(containsString("id=\"history-editions-slider\"")))
+                .andExpect(content().string(containsString("class=\"history-slide is-active\"")))
+                .andExpect(content().string(containsString("/edicoes/pt/53")))
+                .andExpect(content().string(containsString("/edicoes/pt/52")))
+                .andExpect(content().string(containsString("/edicoes/pt/51")))
+                .andExpect(content().string(not(containsString("/edicoes/pt/54"))))
+                .andExpect(content().string(not(containsString("assets/images/capa-edicao-58.png"))));
+    }
+
+    @Test
+    void deveRenderizarHistoriaSemQuebrarQuandoNaoHouverEdicoesPublicadas() throws Exception {
+        mockMvc.perform(get("/historia"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("history-side-artifacts")))
+                .andExpect(content().string(not(containsString("id=\"history-editions-slider\""))))
+                .andExpect(content().string(containsString("Manifesto Físico")));
+    }
 }

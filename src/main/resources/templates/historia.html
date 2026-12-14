@@ -93,14 +93,66 @@
 
       <!-- Coluna Lateral de Artefatos / Relíquias do Zine -->
       <aside class="history-side-artifacts">
-        <div class="artifact-box">
-          <img src="assets/images/capa-edicao-58.png" alt="Armamento Bélico #58" class="xerox-img">
-          <figcaption>Edição #58 (2026) • A fúria do Metal da Morte turco e norueguês</figcaption>
+        <div class="artifact-box history-editions-slider"
+             id="history-editions-slider"
+             th:if="${!#lists.isEmpty(ultimasEdicoes)}"
+             role="region"
+             aria-roledescription="carousel"
+             aria-label="Últimas edições cadastradas"
+             data-autoplay-ms="4500">
+          <div class="history-slider-header">
+            <span class="tape-tag blood history-slider-tag">ÚLTIMAS EDIÇÕES</span>
+            <span class="history-slider-counter" th:if="${#lists.size(ultimasEdicoes) > 1}" aria-live="off">
+              <span data-slider-current>1</span> / <span th:text="${#lists.size(ultimasEdicoes)}">1</span>
+            </span>
+          </div>
+
+          <div class="history-slider-track">
+            <figure th:each="edicao, iter : ${ultimasEdicoes}"
+                    th:class="${iter.first ? 'history-slide is-active' : 'history-slide'}"
+                    th:attr="aria-hidden=${!iter.first}, data-slide-index=${iter.index}">
+              <a th:href="${edicao.detailUrl}" class="history-slide-link">
+                <div class="history-slide-cover-wrap">
+                  <img th:src="${edicao.cover}"
+                       th:alt="${edicao.title}"
+                       class="xerox-img history-slide-img"
+                       th:attr="loading=${iter.first ? 'eager' : 'lazy'}">
+                </div>
+                <figcaption class="history-slide-caption">
+                  <strong class="history-slide-title" th:text="${edicao.title}">Armamento Bélico</strong>
+                  <span class="history-slide-meta"
+                        th:text="${!#strings.isEmpty(edicao.subtitle) ? edicao.subtitle : edicao.date}">Edição</span>
+                  <span class="history-slide-cta">
+                    Ver edição <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                  </span>
+                </figcaption>
+              </a>
+            </figure>
+          </div>
+
+          <div class="history-slider-controls" th:if="${#lists.size(ultimasEdicoes) > 1}">
+            <button type="button" class="history-slider-btn" data-slider-prev aria-label="Edição anterior">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <div class="history-slider-dots" role="tablist" aria-label="Selecionar edição">
+              <button type="button"
+                      th:each="edicao, iter : ${ultimasEdicoes}"
+                      th:class="${iter.first ? 'history-slider-dot is-active' : 'history-slider-dot'}"
+                      th:attr="data-slide-to=${iter.index}, aria-label=${'Ver ' + edicao.title}, aria-current=${iter.first ? 'true' : 'false'}">
+              </button>
+            </div>
+            <button type="button" class="history-slider-btn" data-slider-next aria-label="Próxima edição">
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
 
-        <div class="artifact-box">
-          <img src="assets/images/capa-edicao-56.jpg" alt="Armamento Bélico #56" class="xerox-img">
-          <figcaption>Edição #56 (2026) • Lord Belial e Pentagram Chile na capa</figcaption>
+        <div class="artifact-box history-editions-empty" th:if="${#lists.isEmpty(ultimasEdicoes)}">
+          <span class="tape-tag dark history-slider-tag">ACERVO EM ATUALIZAÇÃO</span>
+          <p class="history-editions-empty-text">
+            Nenhuma edição publicada no momento. Confira o catálogo completo do fanzine.
+          </p>
+          <a th:href="@{/arquivo}" class="btn-brutal btn-outline-decay btn-sm">Explorar Arquivo</a>
         </div>
 
         <div class="artifact-box" style="background: #180505; border: 1px dashed var(--color-blood);">
