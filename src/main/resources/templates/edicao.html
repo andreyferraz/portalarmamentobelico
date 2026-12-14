@@ -125,7 +125,7 @@
                     </div>
 
                     <!-- Aviso exibido quando status === SOLDOUT -->
-                    <div class="edition-soldout-alert" id="edition-soldout-alert" th:hidden="${edicao.statusEstoque.inStock}" role="status">
+                    <div class="edition-soldout-alert" id="edition-soldout-alert" th:if="${!edicao.statusEstoque.inStock}" role="status">
                         <i class="fa-solid fa-skull" aria-hidden="true"></i>
                         <span id="edition-soldout-alert-text"
                             th:text="${isPt ? 'Esta edição física encontra-se esgotada em nossa tiragem original. O registro permanece no catálogo histórico do zine.' : 'This physical print run is sold out. This page remains archived in the zine historical catalog.'}">

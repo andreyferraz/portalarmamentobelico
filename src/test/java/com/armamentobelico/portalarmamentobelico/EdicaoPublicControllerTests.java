@@ -74,6 +74,11 @@ class EdicaoPublicControllerTests {
     }
 
     private void cadastrar(int numero, IdiomaEdicao idioma, String preco, boolean publicado) throws IOException {
+        cadastrar(numero, idioma, preco, publicado, StatusEstoque.AVAILABLE);
+    }
+
+    private void cadastrar(int numero, IdiomaEdicao idioma, String preco, boolean publicado, StatusEstoque statusEstoque)
+            throws IOException {
         EdicaoFormDTO form = new EdicaoFormDTO();
         form.setNumeroEdicao(numero);
         form.setIdioma(idioma);
@@ -84,7 +89,7 @@ class EdicaoPublicControllerTests {
         form.setAnoRevista(idioma == IdiomaEdicao.PT ? "Ano 18" : "Year 18");
         form.setPaginas(68);
         form.setPreco(new BigDecimal(preco));
-        form.setStatusEstoque(StatusEstoque.AVAILABLE);
+        form.setStatusEstoque(statusEstoque);
         form.setDescricao("Descrição completa #" + numero);
         form.setFormato("A5");
         form.setPapelImpressao("Offset 90g");
@@ -158,5 +163,27 @@ class EdicaoPublicControllerTests {
                 .andExpect(content().string(containsString("\"alternateLangUrl\":null")))
                 .andExpect(content().string(containsString("id=\"edition-single-lang-notice\"")))
                 .andExpect(content().string(not(containsString("US$"))));
+    }
+
+    @Test
+    void deveExibirAvisoDeEsgotadaApenasQuandoStatusForSoldout() throws Exception {
+        cadastrar(51, IdiomaEdicao.PT, "30.00", true, StatusEstoque.AVAILABLE);
+        cadastrar(52, IdiomaEdicao.PT, "30.00", true, StatusEstoque.LOW);
+        cadastrar(53, IdiomaEdicao.PT, "30.00", true, StatusEstoque.SOLDOUT);
+
+        mockMvc.perform(get("/edicoes/pt/51"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("id=\"edition-soldout-alert\""))))
+                .andExpect(content().string(not(containsString("Esta edição física encontra-se esgotada"))));
+
+        mockMvc.perform(get("/edicoes/pt/52"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("id=\"edition-soldout-alert\""))))
+                .andExpect(content().string(not(containsString("Esta edição física encontra-se esgotada"))));
+
+        mockMvc.perform(get("/edicoes/pt/53"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"edition-soldout-alert\"")))
+                .andExpect(content().string(containsString("Esta edição física encontra-se esgotada")));
     }
 }

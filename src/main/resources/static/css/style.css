@@ -4109,6 +4109,10 @@ h1, h2, h3, h4, .gothic-title {
   line-height: 1.45;
 }
 
+.edition-soldout-alert[hidden] {
+  display: none;
+}
+
 .edition-cta-group {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
