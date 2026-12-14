@@ -13,8 +13,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import javax.imageio.ImageIO;
 
@@ -34,6 +36,7 @@ import com.armamentobelico.portalarmamentobelico.dto.NoticiaFormDTO;
 import com.armamentobelico.portalarmamentobelico.model.Edicao;
 import com.armamentobelico.portalarmamentobelico.model.EstiloTag;
 import com.armamentobelico.portalarmamentobelico.model.IdiomaEdicao;
+import com.armamentobelico.portalarmamentobelico.model.Noticia;
 import com.armamentobelico.portalarmamentobelico.model.StatusEstoque;
 import com.armamentobelico.portalarmamentobelico.repository.EdicaoRepository;
 import com.armamentobelico.portalarmamentobelico.repository.NoticiaRepository;
@@ -219,5 +222,32 @@ class NoticiaPublicControllerTests {
                 .andExpect(content().string(containsString("/edicoes/pt/5")))
                 .andExpect(content().string(containsString("Ver detalhes da Edição #5")))
                 .andExpect(content().string(not(containsString("data-add-to-cart-id"))));
+    }
+
+    @Test
+    void deveNormalizarNbspDeNoticiaLegadaAoRenderizarDetalhesPublicos() throws Exception {
+        Noticia legada = new Noticia();
+        legada.setId(UUID.randomUUID());
+        legada.setSlug("resgate-legado-nbsp");
+        legada.setTituloPt("Resgate Histórico Legado");
+        legada.setTituloEn("Legacy Historical Rescue");
+        legada.setCategoriaPt("Zine");
+        legada.setAutor("Editoria Armamento Bélico");
+        legada.setDataPublicacao(LocalDate.of(2026, 8, 24));
+        legada.setResumoPt("Resumo legado.");
+        legada.setResumoEn("Legacy summary.");
+        legada.setConteudoHtmlPt("<p>Em&nbsp;um&nbsp;mergulho&nbsp;nostálgico&nbsp;pelas&nbsp;raízes</p>");
+        legada.setConteudoHtmlEn("<p>In&nbsp;a&nbsp;nostalgic&nbsp;dive</p>");
+        legada.setPublicado(true);
+        legada.setCriadoEm(Instant.now());
+        legada.setAtualizadoEm(Instant.now());
+        legada.setNew(true);
+        noticiaRepository.save(legada);
+
+        mockMvc.perform(get("/noticias/resgate-legado-nbsp"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<p>Em um mergulho nostálgico pelas raízes</p>")))
+                .andExpect(content().string(containsString("<p>In a nostalgic dive</p>")))
+                .andExpect(content().string(not(containsString("Em&nbsp;um"))));
     }
 }

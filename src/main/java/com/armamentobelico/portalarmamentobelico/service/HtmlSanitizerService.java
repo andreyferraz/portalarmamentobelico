@@ -60,17 +60,53 @@ public class HtmlSanitizerService {
             }
         }
 
-        // Normaliza espaços não-quebráveis (&nbsp;) emitidos pelo editor rich-text para evitar overflow horizontal
+        // Normaliza espaços não-quebráveis (&nbsp; e variantes Unicode) para evitar quebra no meio das palavras
+        normalizarNosDeTexto(doc);
+
+        return doc.body().html().trim();
+    }
+
+    public String normalizarEspacosNaoQuebraveis(String html) {
+        if (html == null || html.isEmpty()) {
+            return html;
+        }
+        Document.OutputSettings outputSettings = new Document.OutputSettings().prettyPrint(false);
+        Document doc = Jsoup.parseBodyFragment(html);
+        doc.outputSettings(outputSettings);
+        normalizarNosDeTexto(doc);
+        return doc.body().html();
+    }
+
+    private void normalizarNosDeTexto(Document doc) {
         doc.traverse((node, depth) -> {
             if (node instanceof TextNode textNode) {
                 String whole = textNode.getWholeText();
-                if (whole.indexOf('\u00A0') >= 0) {
-                    textNode.text(whole.replace('\u00A0', ' '));
+                String normalized = normalizarTexto(whole);
+                if (!normalized.equals(whole)) {
+                    textNode.text(normalized);
                 }
             }
         });
+    }
 
-        return doc.body().html().trim();
+    private String normalizarTexto(String texto) {
+        if (texto == null || texto.isEmpty()) {
+            return texto;
+        }
+        StringBuilder sb = null;
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            if (c == '\u00A0' || c == '\u202F' || c == '\u2007' || c == '\u2060' || c == '\uFEFF') {
+                if (sb == null) {
+                    sb = new StringBuilder(texto.length());
+                    sb.append(texto, 0, i);
+                }
+                sb.append(' ');
+            } else if (sb != null) {
+                sb.append(c);
+            }
+        }
+        return sb != null ? sb.toString() : texto;
     }
 
     public boolean temTextoVisivel(String html) {

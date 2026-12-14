@@ -607,9 +607,10 @@
         }
 
         function syncToTextarea() {
-          const html = typeof quill.getSemanticHTML === "function"
+          const rawHtml = typeof quill.getSemanticHTML === "function"
             ? quill.getSemanticHTML()
             : quill.root.innerHTML;
+          const html = rawHtml.replace(/&nbsp;|&#160;|&#xA0;|\u00A0/gi, " ");
           textareaEl.value = quill.getText().trim().length === 0 ? "" : html;
         }
 

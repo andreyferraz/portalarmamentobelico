@@ -155,8 +155,8 @@ public class NoticiaService {
         form.setDataPublicacao(noticia.getDataPublicacao());
         form.setResumoPt(noticia.getResumoPt());
         form.setResumoEn(noticia.getResumoEn());
-        form.setConteudoHtmlPt(noticia.getConteudoHtmlPt());
-        form.setConteudoHtmlEn(noticia.getConteudoHtmlEn());
+        form.setConteudoHtmlPt(htmlSanitizerService.normalizarEspacosNaoQuebraveis(noticia.getConteudoHtmlPt()));
+        form.setConteudoHtmlEn(htmlSanitizerService.normalizarEspacosNaoQuebraveis(noticia.getConteudoHtmlEn()));
         form.setImagemAtualPath(noticia.getImagemDestaquePath());
         form.setLegendaImagemPt(noticia.getLegendaImagemPt());
         form.setLegendaImagemEn(noticia.getLegendaImagemEn());
@@ -303,6 +303,8 @@ public class NoticiaService {
         }
 
         Noticia noticia = opt.get();
+        noticia.setConteudoHtmlPt(htmlSanitizerService.normalizarEspacosNaoQuebraveis(noticia.getConteudoHtmlPt()));
+        noticia.setConteudoHtmlEn(htmlSanitizerService.normalizarEspacosNaoQuebraveis(noticia.getConteudoHtmlEn()));
         List<NoticiaTag> tags = noticiaTagRepository.findByNoticiaIdOrderByOrdemAsc(noticia.getId());
 
         Edicao edicaoPt = null;

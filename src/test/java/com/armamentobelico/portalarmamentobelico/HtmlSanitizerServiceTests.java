@@ -85,4 +85,20 @@ class HtmlSanitizerServiceTests {
         assertFalse(limpo.contains("&nbsp;"));
         assertTrue(limpo.contains("<p>Texto com espacos colados</p>"));
     }
+
+    @Test
+    void deveNormalizarVariantesDeEspacosNaoQuebraveisEmHtmlJaPersistido() {
+        String legado = "<p>Em&nbsp;um&#160;mergulho&#xA0;nostálgico\u00A0pelas\u202Fraízes\u2007do\u2060underground</p>";
+
+        String normalizado = sanitizer.normalizarEspacosNaoQuebraveis(legado);
+
+        assertFalse(normalizado.contains("&nbsp;"));
+        assertFalse(normalizado.contains("&#160;"));
+        assertFalse(normalizado.contains("&#xA0;"));
+        assertFalse(normalizado.contains("\u00A0"));
+        assertFalse(normalizado.contains("\u202F"));
+        assertFalse(normalizado.contains("\u2007"));
+        assertFalse(normalizado.contains("\u2060"));
+        assertTrue(normalizado.contains("<p>Em um mergulho nostálgico pelas raízes do underground</p>"));
+    }
 }
