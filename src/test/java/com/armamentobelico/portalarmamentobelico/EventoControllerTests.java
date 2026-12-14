@@ -61,6 +61,7 @@ class EventoControllerTests {
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + tempDir.resolve("evento-controller-test.db"));
         registry.add("upload.dir", () -> tempDir.resolve("uploads").toString());
+        registry.add("app.features.eventos-enabled", () -> "true");
     }
 
     @Autowired

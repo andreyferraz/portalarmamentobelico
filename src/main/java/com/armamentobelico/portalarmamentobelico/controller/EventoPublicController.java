@@ -4,12 +4,15 @@ import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.armamentobelico.portalarmamentobelico.dto.EventoPublicCardDTO;
@@ -23,9 +26,13 @@ import com.armamentobelico.portalarmamentobelico.service.EventoService;
 public class EventoPublicController {
 
     private final EventoService eventoService;
+    private final boolean eventosEnabled;
 
-    public EventoPublicController(EventoService eventoService) {
+    public EventoPublicController(
+            EventoService eventoService,
+            @Value("${app.features.eventos-enabled:false}") boolean eventosEnabled) {
         this.eventoService = eventoService;
+        this.eventosEnabled = eventosEnabled;
     }
 
     @GetMapping("/eventos")
@@ -33,6 +40,7 @@ public class EventoPublicController {
             @RequestParam(defaultValue = "all") String estado,
             @RequestParam(defaultValue = "all") String status,
             Model model) {
+        validarEventosHabilitados();
         String estadoSelecionado = eventoService.normalizarFiltroEstadoPublico(estado);
         String statusSelecionado = eventoService.normalizarFiltroTemporalPublico(status);
         List<EventoPublicCardDTO> eventos = eventoService.listarAprovadosPublico(estadoSelecionado, statusSelecionado);
@@ -55,6 +63,7 @@ public class EventoPublicController {
             @ModelAttribute("eventoForm") EventoPublicFormDTO form,
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
+        validarEventosHabilitados();
         // Honeypot anti-bot: descarta silenciosamente sem tocar em disco ou banco
         if (form.getWebsite() != null && !form.getWebsite().trim().isEmpty()) {
             redirectAttributes.addFlashAttribute(
@@ -76,6 +85,12 @@ public class EventoPublicController {
             redirectAttributes.addFlashAttribute("eventoForm", form);
         }
         return "redirect:/eventos#cadastrar-evento";
+    }
+
+    private void validarEventosHabilitados() {
+        if (!eventosEnabled) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     private static String extrairIpCliente(HttpServletRequest request) {
