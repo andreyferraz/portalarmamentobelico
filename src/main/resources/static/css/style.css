@@ -1649,6 +1649,20 @@ h1, h2, h3, h4, .gothic-title {
   color: var(--color-paper-dim);
 }
 
+.artifact-box--manifesto {
+  background: #180505;
+  border: 1px dashed var(--color-blood);
+  padding: 12px;
+}
+
+.artifact-box .artifact-manifesto-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0;
+  border: none;
+}
+
 .history-editions-slider {
   display: flex;
   flex-direction: column;

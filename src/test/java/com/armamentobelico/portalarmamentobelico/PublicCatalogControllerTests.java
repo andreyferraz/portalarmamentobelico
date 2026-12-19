@@ -197,6 +197,21 @@ class PublicCatalogControllerTests {
     }
 
     @Test
+    void deveRenderizarManifestoFisicoEmWebpNaPaginaHistoria() throws Exception {
+        mockMvc.perform(get("/historia"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("artifact-box--manifesto")))
+                .andExpect(content().string(containsString("/assets/manifesto-fisico.webp")))
+                .andExpect(content().string(containsString("alt=\"Manifesto Físico:")))
+                .andExpect(content().string(not(containsString("📜"))))
+                .andExpect(content().string(not(containsString("<h4 class=\"pirata-title\""))));
+
+        mockMvc.perform(get("/assets/manifesto-fisico.webp"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/webp"));
+    }
+
+    @Test
     void deveCalcularAnosDeAtividadeCompletosDesdeJunhoDe2008() {
         assertEquals(17, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2026, 5, 31)));
         assertEquals(18, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2026, 6, 1)));

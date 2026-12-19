@@ -156,12 +156,14 @@
           <a th:href="@{/arquivo}" class="btn-brutal btn-outline-decay btn-sm">Explorar Arquivo</a>
         </div>
 
-        <div class="artifact-box" style="background: #180505; border: 1px dashed var(--color-blood);">
-          <span style="font-size: 2.2rem; display:block; margin-bottom: 5px;">📜</span>
-          <h4 class="pirata-title" style="color: #fff; font-size: 1.3rem;">Manifesto Físico</h4>
-          <p style="font-size: 0.8rem; color: var(--color-paper-dim); margin-top: 5px;">
-            "Somente o papel resiste à fragilidade digital. Colecione zines, apoie os materiais físicos, mantenha o underground vivo."
-          </p>
+        <div class="artifact-box artifact-box--manifesto">
+          <img th:src="@{/assets/manifesto-fisico.webp}"
+               alt="Manifesto Físico: Somente o papel resiste à fragilidade digital. Colecione zines, apoie os materiais físicos, mantenha o underground vivo."
+               class="artifact-manifesto-img"
+               width="864"
+               height="1152"
+               loading="lazy"
+               decoding="async">
         </div>
       </aside>
     </div>
