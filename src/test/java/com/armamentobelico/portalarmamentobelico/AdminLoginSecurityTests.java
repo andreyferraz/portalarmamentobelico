@@ -1,6 +1,7 @@
 package com.armamentobelico.portalarmamentobelico;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -11,19 +12,52 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Path;
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
+import com.armamentobelico.portalarmamentobelico.config.SecurityConfig;
+import com.armamentobelico.portalarmamentobelico.model.Admin;
+import com.armamentobelico.portalarmamentobelico.repository.AdminRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 class AdminLoginSecurityTests {
 
+    @TempDir
+    static Path tempDir;
+
+    @DynamicPropertySource
+    static void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + tempDir.resolve("admin-security-test.db"));
+        registry.add("upload.dir", () -> tempDir.resolve("uploads").toString());
+    }
+
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private AdminRepository adminRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Value("${app.security.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.security.admin.password}")
+    private String adminPassword;
 
     @Test
     void publicPageShowsRestrictedAccessButtonAndLoginModalWhenAnonymous() throws Exception {
@@ -63,10 +97,104 @@ class AdminLoginSecurityTests {
     void validLoginRedirectsToAdminPanel() throws Exception {
         mockMvc.perform(post("/login")
                         .with(csrf())
+                        .param("username", adminUsername)
+                        .param("password", adminPassword))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin"));
+    }
+
+    @Test
+    void defaultAdminPasswordIsRejected() throws Exception {
+        mockMvc.perform(post("/login")
+                        .with(csrf())
                         .param("username", "admin")
                         .param("password", "admin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin"));
+                .andExpect(redirectedUrl("/?loginError=true"));
+    }
+
+    @Test
+    void sincronizarAdminRejeitaCredenciaisAusentesOuFracasSemVazarSenha() {
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "", "SenhaForte@2026!"))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "ab", "SenhaForte@2026!"))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "editor", ""))
+                .isInstanceOf(IllegalStateException.class);
+
+        String senhaCurta = "Curta@123";
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "editor", senhaCurta))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageNotContaining(senhaCurta);
+
+        String senhaCurtaComEspacos = "   abc      ";
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "editor", senhaCurtaComEspacos))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageNotContaining("abc");
+
+        String senhaComQuebraDeLinha = "SenhaForte@2026!\n";
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "editor", senhaComQuebraDeLinha))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageNotContaining("SenhaForte@2026!");
+
+        String senhaProibida = "admin12345678";
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "editor", senhaProibida))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageNotContaining(senhaProibida);
+
+        String usuarioComoSenha = "editor-underground";
+        assertThatThrownBy(() -> SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, usuarioComoSenha, usuarioComoSenha))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageNotContaining(usuarioComoSenha);
+    }
+
+    @Test
+    void sincronizarAdminRotacionaSenhaERemoveContaLegadaInsegura() {
+        try {
+            // Simula conta legada "admin" com senha "admin"
+            Admin legado = adminRepository.findByUsername("admin").orElseGet(() -> {
+                Admin novo = new Admin();
+                novo.setId(UUID.randomUUID());
+                novo.setUsername("admin");
+                novo.setNew(true);
+                return novo;
+            });
+            legado.setPassword(passwordEncoder.encode("admin"));
+            if (legado.getId() != null && adminRepository.existsById(legado.getId())) {
+                legado.setNew(false);
+            }
+            adminRepository.save(legado);
+
+            String novaSenha = "Rotacionada#2026!Forte";
+            SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "admin", novaSenha);
+
+            Admin atualizado = adminRepository.findByUsername("admin").orElseThrow();
+            assertThat(passwordEncoder.matches(novaSenha, atualizado.getPassword())).isTrue();
+            assertThat(passwordEncoder.matches("admin", atualizado.getPassword())).isFalse();
+
+            // Simula troca de username mantendo contas legadas com senha "admin" e senha igual ao próprio username
+            Admin legadoParaRemover = new Admin();
+            legadoParaRemover.setId(UUID.randomUUID());
+            legadoParaRemover.setUsername("admin-legado");
+            legadoParaRemover.setPassword(passwordEncoder.encode("admin"));
+            legadoParaRemover.setNew(true);
+            adminRepository.save(legadoParaRemover);
+
+            Admin legadoUsuarioIgualSenha = new Admin();
+            legadoUsuarioIgualSenha.setId(UUID.randomUUID());
+            legadoUsuarioIgualSenha.setUsername("editor-antigo");
+            legadoUsuarioIgualSenha.setPassword(passwordEncoder.encode("editor-antigo"));
+            legadoUsuarioIgualSenha.setNew(true);
+            adminRepository.save(legadoUsuarioIgualSenha);
+
+            SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, "admin", novaSenha);
+            assertThat(adminRepository.findByUsername("admin-legado")).isEmpty();
+            assertThat(adminRepository.findByUsername("editor-antigo")).isEmpty();
+            assertThat(adminRepository.findByUsername("admin")).isPresent();
+        } finally {
+            // Restaura credencial padrão de teste
+            SecurityConfig.sincronizarAdmin(adminRepository, passwordEncoder, adminUsername, adminPassword);
+        }
     }
 
     @Test

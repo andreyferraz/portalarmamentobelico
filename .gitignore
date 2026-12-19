@@ -19,6 +19,7 @@ target/
 .vscode/
 
 ### Properties (podem conter dados sensíveis) ###
+config/
 src/main/resources/application.properties
 src/main/resources/application-*.properties
 

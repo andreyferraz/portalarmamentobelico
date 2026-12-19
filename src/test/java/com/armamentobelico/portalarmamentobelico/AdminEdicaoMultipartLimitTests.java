@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -59,6 +60,12 @@ class AdminEdicaoMultipartLimitTests {
     @Autowired
     private EdicaoEntrevistaRepository entrevistaRepository;
 
+    @Value("${app.security.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.security.admin.password}")
+    private String adminPassword;
+
     @BeforeEach
     void limparBanco() {
         edicaoRepository.deleteAll();
@@ -80,8 +87,9 @@ class AdminEdicaoMultipartLimitTests {
                 HttpResponse.BodyHandlers.ofString());
         String loginCsrf = extrairCsrf(homeResp.body());
 
-        String loginForm = "username=admin&password=admin&_csrf="
-                + URLEncoder.encode(loginCsrf, StandardCharsets.UTF_8);
+        String loginForm = "username=" + URLEncoder.encode(adminUsername, StandardCharsets.UTF_8)
+                + "&password=" + URLEncoder.encode(adminPassword, StandardCharsets.UTF_8)
+                + "&_csrf=" + URLEncoder.encode(loginCsrf, StandardCharsets.UTF_8);
         HttpResponse<String> loginResp = client.send(
                 HttpRequest.newBuilder(URI.create(baseUrl + "/login"))
                         .header("Content-Type", "application/x-www-form-urlencoded")
