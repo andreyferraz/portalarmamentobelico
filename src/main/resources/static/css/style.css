@@ -5604,3 +5604,131 @@ dialog::backdrop {
     font-size: 1.7rem;
   }
 }
+
+/* --- PESQUISA DE BANDAS ENTREVISTADAS (HOME) --- */
+.band-search-section {
+  margin: 0 auto 56px;
+  padding: 36px 28px;
+  background: var(--bg-surface, #111);
+  border: 1px solid var(--border-decay);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.band-search-form {
+  display: flex;
+  gap: 12px;
+  max-width: 680px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.band-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 13px 16px;
+  background: #0a0a0a;
+  color: var(--color-paper);
+  border: 1px solid var(--border-rough);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.band-search-input::placeholder {
+  color: var(--color-paper-dim);
+  opacity: 0.75;
+}
+
+.band-search-input:focus {
+  outline: none;
+  border-color: var(--color-blood);
+  box-shadow: 0 0 0 2px rgba(155, 17, 30, 0.35);
+}
+
+.band-search-status {
+  max-width: 680px;
+  margin: 16px auto 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-paper-dim);
+}
+
+.band-search-status.is-success {
+  color: var(--color-bone);
+}
+
+.band-search-status.is-warning {
+  color: #f0b429;
+}
+
+.band-search-status.is-error {
+  color: #ff6b6b;
+}
+
+.band-search-results {
+  margin-top: 24px;
+}
+
+.band-search-grid {
+  margin-top: 0;
+}
+
+.band-search-lang-badge {
+  margin-left: 6px;
+}
+
+.band-search-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: rgba(155, 17, 30, 0.16);
+  border-left: 3px solid var(--color-blood);
+  color: var(--color-bone);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.band-search-highlight i {
+  color: var(--color-blood);
+  margin-top: 2px;
+}
+
+.band-search-empty {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  text-align: center;
+  background: #0d0d0d;
+  border: 1px dashed var(--border-rough);
+}
+
+.band-search-empty-title {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  color: var(--color-bone);
+}
+
+.band-search-empty-text {
+  margin: 0 0 18px;
+  color: var(--color-paper-dim);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .band-search-section {
+    padding: 26px 16px;
+    margin-bottom: 40px;
+  }
+  .band-search-form {
+    flex-direction: column;
+  }
+  .band-search-form .btn-brutal {
+    width: 100%;
+    justify-content: center;
+  }
+}

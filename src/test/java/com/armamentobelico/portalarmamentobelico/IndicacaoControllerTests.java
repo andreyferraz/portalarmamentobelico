@@ -256,6 +256,13 @@ class IndicacaoControllerTests {
                 .andExpect(content().string(containsString("Limite temporário de envios atingido")));
     }
 
+    @Test
+    void devePrePreencherNomeDaBandaQuandoParametroBandaForInformado() throws Exception {
+        mockMvc.perform(get("/indique").param("banda", "  Sepultura  "))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"Sepultura\"")));
+    }
+
     private IndicacaoBanda criarIndicacao(String nome, String pais, StatusIndicacaoBanda status, Instant agora) {
         return new IndicacaoBanda(
                 UUID.randomUUID(),

@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -227,5 +228,41 @@ class PublicCatalogControllerTests {
                 .andExpect(content().string(containsString("<span class=\"tape-tag blood\">MANIFESTO DE INTEGRIDADE</span>")))
                 .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
                 .andExpect(content().string(not(containsString("<div class=\"divider\">"))));
+    }
+
+    @Test
+    void deveRenderizarBuscaDeEntrevistasAcimaDeEdicoesDisponiveisNaHome() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"band-interview-search-form\"")))
+                .andExpect(content().string(containsString("id=\"band-interview-search-input\"")))
+                .andExpect(content().string(containsString("id=\"band-interview-search-results\"")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        int posBusca = html.indexOf("id=\"pesquisa-entrevistas\"");
+        int posEdicoes = html.indexOf("id=\"edicoes-disponiveis\"");
+        org.assertj.core.api.Assertions.assertThat(posBusca).isPositive().isLessThan(posEdicoes);
+    }
+
+    @Test
+    void deveResponderApiPublicaDeBuscaDeEntrevistas() throws Exception {
+        cadastrar(58, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, true);
+
+        mockMvc.perform(get("/api/entrevistas/buscar").param("q", "diabo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].edicao.editionNumber").value(58))
+                .andExpect(jsonPath("$[0].edicao.detailUrl").value("/edicoes/pt/58"))
+                .andExpect(jsonPath("$[0].bandasEncontradas[0]").value("Diabolizer"));
+
+        mockMvc.perform(get("/api/entrevistas/buscar").param("q", "inexistente"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mockMvc.perform(get("/api/entrevistas/buscar").param("q", "d"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }

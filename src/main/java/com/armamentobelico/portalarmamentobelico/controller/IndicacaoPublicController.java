@@ -31,10 +31,19 @@ public class IndicacaoPublicController {
     }
 
     @GetMapping("/indique")
-    public String paginaIndique(Model model) {
+    public String paginaIndique(
+            @RequestParam(name = "banda", required = false) String banda,
+            Model model) {
         popularModeloPagina(model);
         if (!model.containsAttribute("indicacaoForm")) {
-            model.addAttribute("indicacaoForm", new IndicacaoPublicFormDTO());
+            IndicacaoPublicFormDTO form = new IndicacaoPublicFormDTO();
+            if (banda != null) {
+                String limpa = banda.trim();
+                if (!limpa.isEmpty()) {
+                    form.setBandName(limpa.length() > 120 ? limpa.substring(0, 120) : limpa);
+                }
+            }
+            model.addAttribute("indicacaoForm", form);
         }
         return "indique";
     }

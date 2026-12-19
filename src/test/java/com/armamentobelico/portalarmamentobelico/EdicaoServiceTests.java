@@ -24,6 +24,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.armamentobelico.portalarmamentobelico.dto.BuscaEntrevistaEdicaoDTO;
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoDetalhesDTO;
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoFormDTO;
 import com.armamentobelico.portalarmamentobelico.model.Edicao;
@@ -304,5 +305,49 @@ class EdicaoServiceTests {
                     .as("Deveria rejeitar link inválido: %s", urlInvalida)
                     .isInstanceOf(IllegalArgumentException.class);
         }
+    }
+
+    @Test
+    void deveBuscarEdicoesPublicadasPorBandaEntrevistadaSemAcentoEMaisRecentePrimeiro() throws IOException {
+        EdicaoFormDTO ed55 = criarFormBase(55, IdiomaEdicao.PT, "25.00");
+        ed55.setTitulo("Edição com Sarcofago no título apenas");
+        ed55.setDescricao("Descrição falando de Mystifier sem entrevista");
+        ed55.setEntrevistas(List.of(
+                new EdicaoFormDTO.EntrevistaItem("Vulcão", "Brasil", "Black/Thrash", null),
+                new EdicaoFormDTO.EntrevistaItem("Grave Miasma", "Reino Unido", "Death Metal", null)));
+        edicaoService.criar(ed55);
+
+        EdicaoFormDTO ed58Pt = criarFormBase(58, IdiomaEdicao.PT, "30.00");
+        ed58Pt.setEntrevistas(List.of(
+                new EdicaoFormDTO.EntrevistaItem("Vulcao Eterno", "Brasil", "Death Metal", null)));
+        edicaoService.criar(ed58Pt);
+
+        EdicaoFormDTO ed58En = criarFormBase(58, IdiomaEdicao.EN, "12.00");
+        ed58En.setEntrevistas(List.of(
+                new EdicaoFormDTO.EntrevistaItem("Vulcão", "Brazil", "Black/Thrash", null)));
+        edicaoService.criar(ed58En);
+
+        EdicaoFormDTO rascunho = criarFormBase(59, IdiomaEdicao.PT, "30.00");
+        rascunho.setPublicado(false);
+        rascunho.setEntrevistas(List.of(
+                new EdicaoFormDTO.EntrevistaItem("Vulcão", "Brasil", "Black/Thrash", null)));
+        edicaoService.criar(rascunho);
+
+        List<BuscaEntrevistaEdicaoDTO> resultados = edicaoService.buscarEdicoesPorBandaEntrevistada("VULCAO");
+        assertThat(resultados).hasSize(3);
+        assertThat(resultados.get(0).edicao().editionNumber()).isEqualTo(58);
+        assertThat(resultados.get(0).edicao().editionLang()).isEqualTo("pt");
+        assertThat(resultados.get(0).bandasEncontradas()).containsExactly("Vulcao Eterno");
+        assertThat(resultados.get(1).edicao().editionNumber()).isEqualTo(58);
+        assertThat(resultados.get(1).edicao().editionLang()).isEqualTo("en");
+        assertThat(resultados.get(1).bandasEncontradas()).containsExactly("Vulcão");
+        assertThat(resultados.get(2).edicao().editionNumber()).isEqualTo(55);
+        assertThat(resultados.get(2).bandasEncontradas()).containsExactly("Vulcão");
+
+        assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada("Sarcofago")).isEmpty();
+        assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada("Mystifier")).isEmpty();
+        assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada("V")).isEmpty();
+        assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada("   ")).isEmpty();
+        assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada(null)).isEmpty();
     }
 }

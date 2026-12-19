@@ -56,6 +56,7 @@ public class SecurityConfig {
                                 "/eventos",
                                 "/indique",
                                 "/api/indicacoes/verificar",
+                                "/api/entrevistas/buscar",
                                 "/vendor/**",
                                 "/favicon.ico",
                                 "/webjars/**")

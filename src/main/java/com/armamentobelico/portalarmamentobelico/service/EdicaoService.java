@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.armamentobelico.portalarmamentobelico.dto.BuscaEntrevistaEdicaoDTO;
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoCatalogoItemDTO;
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoDetalhesDTO;
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoFormDTO;
@@ -662,6 +663,54 @@ public class EdicaoService {
     }
 
     private static final int MAX_BANDAS_DESTAQUE_CARD = 10;
+    private static final int MIN_TERMO_BUSCA_BANDA = 2;
+    private static final int MAX_TERMO_BUSCA_BANDA = 120;
+
+    @Transactional(readOnly = true)
+    public List<BuscaEntrevistaEdicaoDTO> buscarEdicoesPorBandaEntrevistada(String termo) {
+        if (termo == null) {
+            return List.of();
+        }
+        String limpo = termo.trim();
+        if (limpo.length() > MAX_TERMO_BUSCA_BANDA) {
+            limpo = limpo.substring(0, MAX_TERMO_BUSCA_BANDA);
+        }
+        String termoNorm = IndicacaoBandaService.normalizarChave(limpo);
+        if (termoNorm.length() < MIN_TERMO_BUSCA_BANDA) {
+            return List.of();
+        }
+
+        List<Edicao> publicadas = edicaoRepository.findByPublicadoTrueOrderByNumeroEdicaoDesc();
+        if (publicadas.isEmpty()) {
+            return List.of();
+        }
+
+        Map<UUID, List<EdicaoEntrevista>> entrevistasPorEdicao = new HashMap<>();
+        for (EdicaoEntrevista ent : entrevistaRepository.findAllByOrderByEdicaoIdAscOrdemAsc()) {
+            entrevistasPorEdicao.computeIfAbsent(ent.getEdicaoId(), k -> new ArrayList<>()).add(ent);
+        }
+
+        List<Edicao> ordenadas = publicadas.stream()
+                .sorted(Comparator
+                        .comparing(Edicao::getNumeroEdicao, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(e -> e.getIdioma() == IdiomaEdicao.PT ? 0 : 1))
+                .toList();
+
+        List<BuscaEntrevistaEdicaoDTO> resultados = new ArrayList<>();
+        for (Edicao edicao : ordenadas) {
+            List<EdicaoEntrevista> entrevistas = entrevistasPorEdicao.getOrDefault(edicao.getId(), List.of());
+            List<String> bandasEncontradas = entrevistas.stream()
+                    .map(EdicaoEntrevista::getBanda)
+                    .filter(b -> b != null && IndicacaoBandaService.normalizarChave(b).contains(termoNorm))
+                    .map(String::trim)
+                    .distinct()
+                    .toList();
+            if (!bandasEncontradas.isEmpty()) {
+                resultados.add(new BuscaEntrevistaEdicaoDTO(toCatalogoItemDTO(edicao, entrevistas), bandasEncontradas));
+            }
+        }
+        return resultados;
+    }
 
     @Transactional(readOnly = true)
     public Map<String, List<EdicaoCatalogoItemDTO>> listarCatalogoPublicoPorIdioma() {

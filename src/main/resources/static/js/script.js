@@ -171,7 +171,13 @@
       edition_video_watch_yt: 'Abrir no YouTube',
       edition_nav_prev: 'Edição Anterior',
       edition_nav_catalog: 'Coleção Completa',
-      edition_nav_next: 'Próxima Edição'
+      edition_nav_next: 'Próxima Edição',
+      band_search_tag: 'ARQUIVO DE ENTREVISTAS',
+      band_search_title: 'Sua Banda Já Foi Entrevistada?',
+      band_search_sub: 'Pesquise apenas entre as hordas registradas nas listas de entrevistas das edições publicadas',
+      band_search_label: 'Nome da banda',
+      band_search_placeholder: 'Ex: Diabolizer, Vulcão, Grave Miasma...',
+      band_search_btn: 'Pesquisar'
     },
 
     en: {
@@ -329,7 +335,13 @@
       edition_video_watch_yt: 'Watch on YouTube',
       edition_nav_prev: 'Previous Issue',
       edition_nav_catalog: 'Full Collection',
-      edition_nav_next: 'Next Issue'
+      edition_nav_next: 'Next Issue',
+      band_search_tag: 'INTERVIEW ARCHIVE',
+      band_search_title: 'Has Your Band Been Interviewed?',
+      band_search_sub: 'Search exclusively among hordes listed in the interview rosters of published issues',
+      band_search_label: 'Band name',
+      band_search_placeholder: 'Ex: Diabolizer, Grave Miasma...',
+      band_search_btn: 'Search'
     }
   };
 
@@ -521,6 +533,7 @@
     applyLanguage(lang);
     renderCart(); // Recalcula botões do carrinho
     renderProducts(); // Atualiza produtos da página conforme idioma
+    renderBandInterviewSearchState(); // Atualiza resultado da busca de entrevistas (se ativo)
     renderEditionDetailPage(); // Atualiza template da página da edição (se ativa)
     updateSubscriptionNavVisibility(); // Regra do menu assinatura
   }
@@ -566,10 +579,20 @@
     renderCart();
   }
 
+  let interviewSearchState = {
+    query: '',
+    status: 'idle', // 'idle' | 'loading' | 'results' | 'empty' | 'minlength' | 'error'
+    results: []
+  };
+
   function findProductById(productId) {
     const catalogData = getCatalogData();
     const allProducts = [...(catalogData.pt || []), ...(catalogData.en || [])];
     let product = allProducts.find(p => p.id === productId);
+    if (!product && interviewSearchState.results.length > 0) {
+      const match = interviewSearchState.results.find(item => item && item.edicao && item.edicao.id === productId);
+      if (match) product = match.edicao;
+    }
     if (!product && editionPageState.edition && editionPageState.edition.id === productId) {
       product = editionPageState.edition;
     }
@@ -876,6 +899,77 @@
     });
   }
 
+  function renderProductCardHtml(zine, currentLang, options = {}) {
+    const isSoldOut = !zine.inStock || zine.stockStatus === 'soldout';
+    const isLowStock = !isSoldOut && zine.stockStatus === 'low';
+
+    const stockBadge = isSoldOut
+      ? `<span class="tape-tag dark">${currentLang === 'pt' ? 'ESGOTADO' : 'SOLD OUT'}</span>`
+      : isLowStock
+        ? `<span class="tape-tag warning">${currentLang === 'pt' ? 'ÚLTIMAS UNIDADES' : 'LAST COPIES'}</span>`
+        : `<span class="tape-tag blood">${currentLang === 'pt' ? 'EM ESTOQUE' : 'IN STOCK'}</span>`;
+
+    const langBadge = options.showLangBadge && zine.editionLang
+      ? `<span class="tape-tag dark band-search-lang-badge">${escapeHtml(String(zine.editionLang).toUpperCase())}</span>`
+      : '';
+
+    const buyBtn = !isSoldOut
+      ? `<button class="btn-brutal btn-blood btn-sm" onclick="ArmamentoBelico.addToCart('${escapeHtml(zine.id)}')">
+           <span class="inverted-cross">✝</span> ${currentLang === 'pt' ? 'Comprar Cópia' : 'Buy Copy'}
+         </button>`
+      : `<button class="btn-sold-out" disabled>${currentLang === 'pt' ? 'Esgotado' : 'Sold Out'}</button>`;
+
+    const safeTitle = escapeHtml(zine.title);
+    const safeCover = escapeHtml(zine.cover);
+    const safeDetailUrl = zine.detailUrl ? escapeHtml(zine.detailUrl) : '';
+    const formattedPrice = formatCurrency(zine.price, zine.currency);
+
+    const coverHtml = safeDetailUrl
+      ? `<a href="${safeDetailUrl}" class="product-cover-link" aria-label="${currentLang === 'pt' ? `Ver detalhes de ${safeTitle}` : `View details for ${safeTitle}`}">
+           <img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy">
+         </a>`
+      : `<img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy">`;
+
+    const titleHtml = safeDetailUrl
+      ? `<h3 class="product-title pirata-title"><a href="${safeDetailUrl}">${safeTitle}</a></h3>`
+      : `<h3 class="product-title pirata-title">${safeTitle}</h3>`;
+
+    const detailsLinkHtml = safeDetailUrl
+      ? `<a href="${safeDetailUrl}" class="product-details-link">
+           ${currentLang === 'pt' ? 'Ver detalhes da edição' : 'View issue details'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+         </a>`
+      : '';
+
+    const bandsHtml = zine.bands
+      ? `<p class="product-bands-list"><strong>${currentLang === 'pt' ? 'Destaques:' : 'Featuring:'}</strong> ${escapeHtml(zine.bands)}</p>`
+      : '';
+
+    const highlightHtml = options.highlightHtml || '';
+
+    return `
+      <article class="product-card" data-stock="${isSoldOut ? 'soldout' : 'instock'}">
+        <div class="product-badge-wrap">
+          ${stockBadge}
+          ${langBadge}
+        </div>
+        <div class="product-cover-wrap">
+          ${coverHtml}
+        </div>
+        <div class="product-info">
+          ${highlightHtml}
+          <span class="product-edition-number">${escapeHtml(zine.date || '')}</span>
+          ${titleHtml}
+          ${bandsHtml}
+          ${detailsLinkHtml}
+          <div class="product-price-bar">
+            <span class="product-price">${escapeHtml(formattedPrice)}</span>
+            ${buyBtn}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
   // --- RENDERIZAÇÃO DOS PRODUTOS / EDIÇÕES (DADOS REAIS DO BACKEND) ---
   function renderProducts() {
     const productsContainer = document.getElementById('products-grid-container');
@@ -912,74 +1006,147 @@
       return;
     }
 
-    let html = '';
-    listToRender.forEach(zine => {
-      const isSoldOut = !zine.inStock || zine.stockStatus === 'soldout';
-      const isLowStock = !isSoldOut && zine.stockStatus === 'low';
-
-      const stockBadge = isSoldOut
-        ? `<span class="tape-tag dark">${currentLang === 'pt' ? 'ESGOTADO' : 'SOLD OUT'}</span>`
-        : isLowStock
-          ? `<span class="tape-tag warning">${currentLang === 'pt' ? 'ÚLTIMAS UNIDADES' : 'LAST COPIES'}</span>`
-          : `<span class="tape-tag blood">${currentLang === 'pt' ? 'EM ESTOQUE' : 'IN STOCK'}</span>`;
-
-      const buyBtn = !isSoldOut
-        ? `<button class="btn-brutal btn-blood btn-sm" onclick="ArmamentoBelico.addToCart('${escapeHtml(zine.id)}')">
-             <span class="inverted-cross">✝</span> ${currentLang === 'pt' ? 'Comprar Cópia' : 'Buy Copy'}
-           </button>`
-        : `<button class="btn-sold-out" disabled>${currentLang === 'pt' ? 'Esgotado' : 'Sold Out'}</button>`;
-
-      const safeTitle = escapeHtml(zine.title);
-      const safeCover = escapeHtml(zine.cover);
-      const safeDetailUrl = zine.detailUrl ? escapeHtml(zine.detailUrl) : '';
-      const formattedPrice = formatCurrency(zine.price, zine.currency);
-
-      const coverHtml = safeDetailUrl
-        ? `<a href="${safeDetailUrl}" class="product-cover-link" aria-label="${currentLang === 'pt' ? `Ver detalhes de ${safeTitle}` : `View details for ${safeTitle}`}">
-             <img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy">
-           </a>`
-        : `<img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy">`;
-
-      const titleHtml = safeDetailUrl
-        ? `<h3 class="product-title pirata-title"><a href="${safeDetailUrl}">${safeTitle}</a></h3>`
-        : `<h3 class="product-title pirata-title">${safeTitle}</h3>`;
-
-      const detailsLinkHtml = safeDetailUrl
-        ? `<a href="${safeDetailUrl}" class="product-details-link">
-             ${currentLang === 'pt' ? 'Ver detalhes da edição' : 'View issue details'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-           </a>`
-        : '';
-
-      const bandsHtml = zine.bands
-        ? `<p class="product-bands-list"><strong>${currentLang === 'pt' ? 'Destaques:' : 'Featuring:'}</strong> ${escapeHtml(zine.bands)}</p>`
-        : '';
-
-      html += `
-        <article class="product-card" data-stock="${isSoldOut ? 'soldout' : 'instock'}">
-          <div class="product-badge-wrap">
-            ${stockBadge}
-          </div>
-          <div class="product-cover-wrap">
-            ${coverHtml}
-          </div>
-          <div class="product-info">
-            <span class="product-edition-number">${escapeHtml(zine.date || '')}</span>
-            ${titleHtml}
-            ${bandsHtml}
-            ${detailsLinkHtml}
-            <div class="product-price-bar">
-              <span class="product-price">${escapeHtml(formattedPrice)}</span>
-              ${buyBtn}
-            </div>
-          </div>
-        </article>
-      `;
-    });
-
-    productsContainer.innerHTML = html;
+    productsContainer.innerHTML = listToRender
+      .map(zine => renderProductCardHtml(zine, currentLang))
+      .join('');
     if (isArchivePage) {
       applyActiveArchiveFilter();
     }
+  }
+
+  function renderBandInterviewSearchState() {
+    const statusEl = document.getElementById('band-interview-search-status');
+    const resultsEl = document.getElementById('band-interview-search-results');
+    if (!statusEl || !resultsEl) return;
+
+    const currentLang = STATE.lang;
+    const isPt = currentLang === 'pt';
+    const query = interviewSearchState.query;
+
+    if (interviewSearchState.status === 'idle') {
+      statusEl.hidden = true;
+      statusEl.textContent = '';
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    if (interviewSearchState.status === 'minlength') {
+      statusEl.hidden = false;
+      statusEl.className = 'band-search-status is-warning';
+      statusEl.textContent = isPt
+        ? 'Digite pelo menos 2 caracteres do nome da banda para pesquisar.'
+        : 'Type at least 2 characters of the band name to search.';
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    if (interviewSearchState.status === 'loading') {
+      statusEl.hidden = false;
+      statusEl.className = 'band-search-status';
+      statusEl.textContent = isPt
+        ? 'Buscando nos arquivos de entrevistas...'
+        : 'Searching the interview archive...';
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    if (interviewSearchState.status === 'error') {
+      statusEl.hidden = false;
+      statusEl.className = 'band-search-status is-error';
+      statusEl.textContent = isPt
+        ? 'Não foi possível realizar a busca agora. Tente novamente em instantes.'
+        : 'Could not complete the search right now. Please try again shortly.';
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    if (interviewSearchState.status === 'empty') {
+      statusEl.hidden = true;
+      statusEl.textContent = '';
+      const suggestUrl = `/indique?banda=${encodeURIComponent(query)}#indicar-banda`;
+      const safeQuery = escapeHtml(query);
+      resultsEl.innerHTML = `
+        <div class="band-search-empty" role="status">
+          <p class="band-search-empty-title pirata-title">
+            ${isPt ? `Nenhuma entrevista encontrada para "${safeQuery}"` : `No interview found for "${safeQuery}"`}
+          </p>
+          <p class="band-search-empty-text">
+            ${isPt
+              ? 'Essa banda ainda não consta nas entrevistas das edições publicadas. Que tal sugerir uma entrevista na aba de indicações?'
+              : 'This band is not listed in the interviews of published issues yet. Why not suggest an interview on the band suggestions page?'}
+          </p>
+          <a href="${suggestUrl}" class="btn-brutal btn-outline-decay btn-sm">
+            <span class="inverted-cross">✝</span> ${isPt ? 'Sugerir na aba de Indicações' : 'Suggest on Band Suggestions'}
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    const items = interviewSearchState.results;
+    statusEl.hidden = false;
+    statusEl.className = 'band-search-status is-success';
+    statusEl.textContent = isPt
+      ? `${items.length} ${items.length === 1 ? 'edição encontrada' : 'edições encontradas'} para "${query}".`
+      : `${items.length} ${items.length === 1 ? 'issue found' : 'issues found'} for "${query}".`;
+
+    const cardsHtml = items.map(item => {
+      const bands = Array.isArray(item.bandasEncontradas) ? item.bandasEncontradas : [];
+      const bandsLabel = bands.map(b => `<strong>${escapeHtml(b)}</strong>`).join(', ');
+      const message = isPt
+        ? (bands.length === 1
+          ? `A banda ${bandsLabel} foi entrevistada nesta edição.`
+          : `As bandas ${bandsLabel} foram entrevistadas nesta edição.`)
+        : (bands.length === 1
+          ? `The band ${bandsLabel} was interviewed in this issue.`
+          : `The bands ${bandsLabel} were interviewed in this issue.`);
+      const highlightHtml = `<p class="band-search-highlight"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> <span>${message}</span></p>`;
+      return renderProductCardHtml(item.edicao, currentLang, { highlightHtml, showLangBadge: true });
+    }).join('');
+
+    resultsEl.innerHTML = `<div class="products-grid band-search-grid">${cardsHtml}</div>`;
+  }
+
+  function initBandInterviewSearch() {
+    const form = document.getElementById('band-interview-search-form');
+    const input = document.getElementById('band-interview-search-input');
+    if (!form || !input) return;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const query = input.value.trim().slice(0, 120);
+      interviewSearchState.query = query;
+
+      if (query.length < 2) {
+        interviewSearchState.status = 'minlength';
+        interviewSearchState.results = [];
+        renderBandInterviewSearchState();
+        input.focus();
+        return;
+      }
+
+      interviewSearchState.status = 'loading';
+      interviewSearchState.results = [];
+      renderBandInterviewSearchState();
+
+      try {
+        const response = await fetch(`/api/entrevistas/buscar?q=${encodeURIComponent(query)}`, {
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        const results = Array.isArray(data) ? data : [];
+        interviewSearchState.results = results;
+        interviewSearchState.status = results.length > 0 ? 'results' : 'empty';
+      } catch (_) {
+        interviewSearchState.results = [];
+        interviewSearchState.status = 'error';
+      }
+
+      renderBandInterviewSearchState();
+    });
   }
 
   function ensureCartSummaryElement(cartTotalVal) {
@@ -2894,6 +3061,7 @@
     applyLanguage(STATE.lang);
     updateCartCountBadge();
     renderProducts();
+    initBandInterviewSearch();
     setupArchiveFilters();
     initEventsPage();
     initIndiquePage();

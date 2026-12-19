@@ -117,6 +117,36 @@
             </div>
         </section>
 
+        <!-- SEÇÃO: PESQUISA DE BANDAS ENTREVISTADAS -->
+        <section class="band-search-section" id="pesquisa-entrevistas" aria-labelledby="band-search-heading">
+            <div class="section-headline">
+                <span class="tape-tag blood" data-i18n="band_search_tag">ARQUIVO DE ENTREVISTAS</span>
+                <h2 id="band-search-heading" data-i18n="band_search_title">Sua Banda Já Foi Entrevistada?</h2>
+                <p class="sub-title" data-i18n="band_search_sub">
+                    Pesquise apenas entre as hordas registradas nas listas de entrevistas das edições publicadas
+                </p>
+                <img th:src="@{/assets/divisor-edicoes.png}" alt="" class="editions-divider" aria-hidden="true">
+            </div>
+
+            <form id="band-interview-search-form" class="band-search-form" role="search" novalidate>
+                <label for="band-interview-search-input" class="visually-hidden" data-i18n="band_search_label">
+                    Nome da banda
+                </label>
+                <input type="search" id="band-interview-search-input" name="q" class="band-search-input"
+                    minlength="2" maxlength="120" autocomplete="off" autocorrect="off" autocapitalize="none"
+                    spellcheck="false" enterkeyhint="search"
+                    data-i18n-placeholder="band_search_placeholder"
+                    placeholder="Ex: Diabolizer, Vulcão, Grave Miasma...">
+                <button type="submit" id="band-interview-search-btn" class="btn-brutal btn-blood">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <span data-i18n="band_search_btn">Pesquisar</span>
+                </button>
+            </form>
+
+            <div id="band-interview-search-status" class="band-search-status" role="status" aria-live="polite" hidden></div>
+            <div id="band-interview-search-results" class="band-search-results" aria-live="polite"></div>
+        </section>
+
         <!-- SEÇÃO: EDIÇÕES DISPONÍVEIS PARA COMPRA (FILTRADAS PELO IDIOMA) -->
         <section class="products-section" id="edicoes-disponiveis">
             <div class="section-headline">

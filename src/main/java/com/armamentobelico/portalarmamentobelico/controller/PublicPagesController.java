@@ -3,12 +3,16 @@ package com.armamentobelico.portalarmamentobelico.controller;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
+import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.armamentobelico.portalarmamentobelico.dto.BuscaEntrevistaEdicaoDTO;
 import com.armamentobelico.portalarmamentobelico.service.EdicaoService;
 import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
 import com.armamentobelico.portalarmamentobelico.utils.PublicJsonUtils;
@@ -81,6 +85,13 @@ public class PublicPagesController {
     @GetMapping("/privacidade")
     public String privacidade() {
         return "privacidade";
+    }
+
+    @GetMapping("/api/entrevistas/buscar")
+    @ResponseBody
+    public ResponseEntity<List<BuscaEntrevistaEdicaoDTO>> buscarEntrevistas(
+            @RequestParam(name = "q", defaultValue = "") String q) {
+        return ResponseEntity.ok(edicaoService.buscarEdicoesPorBandaEntrevistada(q));
     }
 
 }
