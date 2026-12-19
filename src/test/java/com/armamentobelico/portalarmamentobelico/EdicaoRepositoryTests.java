@@ -211,4 +211,27 @@ class EdicaoRepositoryTests {
                 .toList();
         assertThat(colunas).contains("link_ouvir");
     }
+
+    @Test
+    void deveRetornarEdicaoPublicadaDeMaiorNumeroPorIdiomaAceitandoEsgotadaEIgnorandoRascunho() {
+        edicaoRepository.save(novaEdicao(56, IdiomaEdicao.PT, true));
+        Edicao pt58Esgotada = novaEdicao(58, IdiomaEdicao.PT, true);
+        pt58Esgotada.setStatusEstoque(StatusEstoque.SOLDOUT);
+        edicaoRepository.save(pt58Esgotada);
+        edicaoRepository.save(novaEdicao(59, IdiomaEdicao.PT, false)); // rascunho ignorado
+
+        edicaoRepository.save(novaEdicao(57, IdiomaEdicao.EN, true));
+
+        assertThat(edicaoRepository.findMaisRecentePublicadaPorIdioma("PT"))
+                .isPresent()
+                .get()
+                .extracting(Edicao::getNumeroEdicao)
+                .isEqualTo(58);
+
+        assertThat(edicaoRepository.findMaisRecentePublicadaPorIdioma("EN"))
+                .isPresent()
+                .get()
+                .extracting(Edicao::getNumeroEdicao)
+                .isEqualTo(57);
+    }
 }

@@ -43,6 +43,7 @@ import com.armamentobelico.portalarmamentobelico.utils.ValidationUtils;
 public class EdicaoService {
 
     public static final int MAX_FOTOS_EXTRAS = 5;
+    public static final String FALLBACK_URL_EDICAO_ATUAL = "#edicoes-disponiveis";
     private static final int MAX_LINK_OUVIR_LENGTH = 500;
 
     private static final Pattern YOUTUBE_ID_PATTERN = Pattern.compile(
@@ -412,6 +413,18 @@ public class EdicaoService {
                 .findFirst()
                 .or(() -> publicadas.stream().filter(e -> e.getIdioma() == IdiomaEdicao.EN).findFirst())
                 .map(Edicao::getUrlPublica);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, String> resolverUrlsEdicaoAtualPorIdioma() {
+        Optional<String> urlPt = edicaoRepository.findMaisRecentePublicadaPorIdioma(IdiomaEdicao.PT.name())
+                .map(Edicao::getUrlPublica);
+        Optional<String> urlEn = edicaoRepository.findMaisRecentePublicadaPorIdioma(IdiomaEdicao.EN.name())
+                .map(Edicao::getUrlPublica);
+
+        return Map.of(
+                "pt", urlPt.or(() -> urlEn).orElse(FALLBACK_URL_EDICAO_ATUAL),
+                "en", urlEn.or(() -> urlPt).orElse(FALLBACK_URL_EDICAO_ATUAL));
     }
 
     public static String extrairYoutubeVideoId(String url) {

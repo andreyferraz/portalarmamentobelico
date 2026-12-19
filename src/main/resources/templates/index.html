@@ -18,7 +18,9 @@
                     suor e a podridão do Death Metal, Black Metal e demais gêneros da música extrema.
                 </p>
                 <div class="hero-actions">
-                    <a href="#edicoes-disponiveis" class="btn-brutal btn-blood">
+                    <a th:href="${edicaoAtualUrlPt}"
+                       th:attr="data-href-pt=${edicaoAtualUrlPt},data-href-en=${edicaoAtualUrlEn}"
+                       class="btn-brutal btn-blood">
                         <span class="inverted-cross">✝</span> <span data-i18n="hero_cta_buy">Comprar Edição Atual</span>
                     </a>
                     <a th:href="@{/arquivo}" class="btn-brutal btn-outline-decay">

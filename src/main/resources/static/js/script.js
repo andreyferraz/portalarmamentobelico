@@ -814,6 +814,16 @@
       }
     });
 
+    // Atualiza links dinâmicos bilíngues (apenas caminhos relativos internos ou âncoras)
+    document.querySelectorAll('[data-href-pt], [data-href-en]').forEach(el => {
+      const href = lang === 'en'
+        ? (el.getAttribute('data-href-en') || el.getAttribute('data-href-pt'))
+        : (el.getAttribute('data-href-pt') || el.getAttribute('data-href-en'));
+      if (href && ((href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#'))) {
+        el.setAttribute('href', href);
+      }
+    });
+
     // Alterna corpo da matéria (.lang-content-pt / .lang-content-en), aviso somente PT e card CTA
     const newsArticle = document.querySelector('.news-single-article');
     if (newsArticle) {

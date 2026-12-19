@@ -45,7 +45,10 @@ public class PublicPagesController {
 
     @GetMapping("/")
     public String index(Model model) {
+        var urlsEdicaoAtual = edicaoService.resolverUrlsEdicaoAtualPorIdioma();
         model.addAttribute("bodyClass", "page-home");
+        model.addAttribute("edicaoAtualUrlPt", urlsEdicaoAtual.get("pt"));
+        model.addAttribute("edicaoAtualUrlEn", urlsEdicaoAtual.get("en"));
         model.addAttribute("catalogPageDataJson",
                 PublicJsonUtils.serializarCatalogoPorIdioma(
                         edicaoService.listarDestaquesHomePorIdioma(LIMITE_DESTAQUES_HOME)));

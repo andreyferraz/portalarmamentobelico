@@ -350,4 +350,44 @@ class EdicaoServiceTests {
         assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada("   ")).isEmpty();
         assertThat(edicaoService.buscarEdicoesPorBandaEntrevistada(null)).isEmpty();
     }
+
+    @Test
+    void deveResolverUrlsDaEdicaoAtualPorIdiomaComFallbackCruzadoEFinal() throws IOException {
+        // Sem edições publicadas -> fallback local
+        assertThat(edicaoService.resolverUrlsEdicaoAtualPorIdioma())
+                .containsEntry("pt", "#edicoes-disponiveis")
+                .containsEntry("en", "#edicoes-disponiveis");
+
+        // Apenas PT publicada -> EN faz fallback para PT
+        EdicaoFormDTO pt57 = criarFormBase(57, IdiomaEdicao.PT, "30.00");
+        pt57.setStatusEstoque(StatusEstoque.AVAILABLE);
+        edicaoService.criar(pt57);
+        assertThat(edicaoService.resolverUrlsEdicaoAtualPorIdioma())
+                .containsEntry("pt", "/edicoes/pt/57")
+                .containsEntry("en", "/edicoes/pt/57");
+
+        // Edição PT #58 esgotada ainda deve ser selecionada; rascunho #59 ignorado
+        EdicaoFormDTO pt58Esgotada = criarFormBase(58, IdiomaEdicao.PT, "30.00");
+        pt58Esgotada.setStatusEstoque(StatusEstoque.SOLDOUT);
+        edicaoService.criar(pt58Esgotada);
+
+        EdicaoFormDTO pt59Rascunho = criarFormBase(59, IdiomaEdicao.PT, "30.00");
+        pt59Rascunho.setPublicado(false);
+        edicaoService.criar(pt59Rascunho);
+
+        // EN publicada em número diferente (#56) -> cada idioma aponta para o seu maior número
+        EdicaoFormDTO en56 = criarFormBase(56, IdiomaEdicao.EN, "12.00");
+        edicaoService.criar(en56);
+
+        assertThat(edicaoService.resolverUrlsEdicaoAtualPorIdioma())
+                .containsEntry("pt", "/edicoes/pt/58")
+                .containsEntry("en", "/edicoes/en/56");
+
+        // Apenas EN publicada -> PT faz fallback para EN
+        edicaoRepository.deleteAll();
+        edicaoService.criar(criarFormBase(60, IdiomaEdicao.EN, "12.00"));
+        assertThat(edicaoService.resolverUrlsEdicaoAtualPorIdioma())
+                .containsEntry("pt", "/edicoes/en/60")
+                .containsEntry("en", "/edicoes/en/60");
+    }
 }

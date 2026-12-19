@@ -310,4 +310,37 @@ class PublicCatalogControllerTests {
                 .andExpect(content().string(not(containsString("Entrevistas em vídeo"))))
                 .andExpect(content().string(not(containsString("youtube-features"))));
     }
+
+    @Test
+    void deveApontarBotaoComprarEdicaoAtualParaMaiorEdicaoPublicadaPorIdioma() throws Exception {
+        cadastrar(57, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, true);
+        cadastrar(58, IdiomaEdicao.PT, "30.00", StatusEstoque.SOLDOUT, true);
+        cadastrar(59, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, false);
+        cadastrar(56, IdiomaEdicao.EN, "12.00", StatusEstoque.AVAILABLE, true);
+
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var botao = Jsoup.parse(html).expectFirst(".hero-actions a.btn-blood");
+        org.assertj.core.api.Assertions.assertThat(botao.attr("href")).isEqualTo("/edicoes/pt/58");
+        org.assertj.core.api.Assertions.assertThat(botao.attr("data-href-pt")).isEqualTo("/edicoes/pt/58");
+        org.assertj.core.api.Assertions.assertThat(botao.attr("data-href-en")).isEqualTo("/edicoes/en/56");
+    }
+
+    @Test
+    void deveUsarFallbackNoBotaoComprarEdicaoAtualQuandoNaoHaEdicaoPublicada() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var botao = Jsoup.parse(html).expectFirst(".hero-actions a.btn-blood");
+        org.assertj.core.api.Assertions.assertThat(botao.attr("href")).isEqualTo("#edicoes-disponiveis");
+        org.assertj.core.api.Assertions.assertThat(botao.attr("data-href-pt")).isEqualTo("#edicoes-disponiveis");
+        org.assertj.core.api.Assertions.assertThat(botao.attr("data-href-en")).isEqualTo("#edicoes-disponiveis");
+    }
 }
