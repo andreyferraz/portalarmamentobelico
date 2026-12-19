@@ -5608,41 +5608,115 @@ dialog::backdrop {
 /* --- PESQUISA DE BANDAS ENTREVISTADAS (HOME) --- */
 .band-search-section {
   margin: 0 auto 56px;
-  padding: 36px 28px;
-  background: var(--bg-surface, #111);
-  border: 1px solid var(--border-decay);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.band-search-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  background: #e7e0d0;
+  color: #241f1c;
+  box-shadow: 4px 5px 0 #39332e, 0 12px 30px #0008;
+}
+
+.band-search-collage {
+  position: relative;
+  overflow: hidden;
+  background-color: #811d21;
+  background-image: radial-gradient(#3f1516 1px, transparent 1.5px);
+  background-size: 5px 5px;
+}
+
+.band-search-collage img {
+  position: absolute;
+  top: 47%;
+  left: 35%;
+  width: 56%;
+  height: auto;
+  border: 3px solid #d7cdb9;
+  box-shadow: 4px 7px 0 #250c0d88;
+  filter: grayscale(1) contrast(1.15);
+  transform: translate(-50%, -50%) rotate(-14deg);
+}
+
+.band-search-collage img + img {
+  top: 58%;
+  left: 64%;
+  transform: translate(-50%, -50%) rotate(9deg);
+}
+
+.band-search-collage::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px 0 auto;
+  width: 9px;
+  background: #e7e0d0;
+  clip-path: polygon(60% 0, 100% 0, 100% 100%, 40% 100%, 70% 86%, 15% 73%, 55% 60%, 0 49%, 70% 33%, 30% 20%);
+}
+
+.band-search-copy {
+  padding: clamp(24px, 3.7vw, 48px);
+}
+
+.band-search-stamp {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 2px solid currentColor;
+  color: #842125;
+  font: bold 0.78rem/1.25 var(--font-mono);
+  letter-spacing: 0.1em;
+  transform: rotate(-2deg);
+}
+
+.band-search-copy h2 {
+  margin: 16px 0 8px;
+  color: #211d19;
+  font: normal clamp(2.2rem, 4.4vw, 3.8rem)/1 var(--font-pirata);
+  text-wrap: balance;
+}
+
+.band-search-copy p {
+  max-width: 60ch;
+  color: #50483e;
+  font: 1rem/1.45 var(--font-mono);
 }
 
 .band-search-form {
-  display: flex;
-  gap: 12px;
-  max-width: 680px;
-  margin: 0 auto;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 0;
+  margin-top: 22px;
+}
+
+.band-search-form label {
+  grid-column: 1 / -1;
+  font: bold 0.8rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .band-search-input {
-  flex: 1 1 auto;
   min-width: 0;
-  padding: 13px 16px;
-  background: #0a0a0a;
-  color: var(--color-paper);
-  border: 1px solid var(--border-rough);
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 12px;
+  background: #faf6eb;
+  color: #211d19;
+  border: 1px solid #534b40;
+  border-radius: 0;
+  font: 1rem var(--font-mono);
 }
 
 .band-search-input::placeholder {
-  color: var(--color-paper-dim);
-  opacity: 0.75;
+  color: #675f54;
 }
 
-.band-search-input:focus {
-  outline: none;
-  border-color: var(--color-blood);
-  box-shadow: 0 0 0 2px rgba(155, 17, 30, 0.35);
+.band-search-form button {
+  border: 0;
+  box-shadow: none;
+}
+
+.band-search-form :is(input, button):focus-visible {
+  outline: 3px solid #211d19;
+  outline-offset: 3px;
+  z-index: 1;
 }
 
 .band-search-status {
@@ -5666,7 +5740,8 @@ dialog::backdrop {
   color: #ff6b6b;
 }
 
-.band-search-results {
+.band-search-results:not(:empty) {
+  overflow-wrap: anywhere;
   margin-top: 24px;
 }
 
@@ -5719,16 +5794,36 @@ dialog::backdrop {
   line-height: 1.55;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
+  .band-search-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .band-search-collage {
+    height: 104px;
+  }
+  .band-search-collage img {
+    width: 144px;
+    top: 82%;
+    left: calc(50% - 56px);
+  }
+  .band-search-collage img + img {
+    top: 85%;
+    left: calc(50% + 56px);
+  }
+  .band-search-collage::after {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
   .band-search-section {
-    padding: 26px 16px;
     margin-bottom: 40px;
   }
-  .band-search-form {
-    flex-direction: column;
+  .band-search-copy {
+    padding: 22px 18px;
   }
-  .band-search-form .btn-brutal {
-    width: 100%;
-    justify-content: center;
+  .band-search-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 }

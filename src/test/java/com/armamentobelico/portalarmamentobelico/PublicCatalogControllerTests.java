@@ -23,6 +23,7 @@ import java.util.List;
 
 import javax.imageio.ImageIO;
 
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -244,6 +245,13 @@ class PublicCatalogControllerTests {
         int posBusca = html.indexOf("id=\"pesquisa-entrevistas\"");
         int posEdicoes = html.indexOf("id=\"edicoes-disponiveis\"");
         org.assertj.core.api.Assertions.assertThat(posBusca).isPositive().isLessThan(posEdicoes);
+        var busca = Jsoup.parse(html).expectFirst("#pesquisa-entrevistas form[role=search]");
+        var campo = busca.expectFirst("input[type=search]");
+        var rotulo = busca.expectFirst("label[for=" + campo.id() + "]");
+        org.assertj.core.api.Assertions.assertThat(rotulo.text()).isNotBlank();
+        org.assertj.core.api.Assertions.assertThat(rotulo.hasClass("visually-hidden"))
+                .as("O nome do campo deve continuar visível depois de digitar uma banda")
+                .isFalse();
     }
 
     @Test
