@@ -10,6 +10,10 @@
   // --- CATÁLOGO DINÂMICO INJETADO PELO BACKEND (#catalog-page-data e #store-config-data) ---
   // REGRA OFICIAL: Edições em PT (R$ / BRL) vs Edições em EN (€ / EUR)
 
+  // Anos completos desde junho de 2008 (mesma regra de PublicPagesController e index.html)
+  const _now = new Date();
+  const ANOS_DE_ATIVIDADE = Math.max(0, _now.getFullYear() - 2008 - (_now.getMonth() < 5 ? 1 : 0));
+
   // --- DICIONÁRIO DE TRADUÇÃO I18N ---
   const TRANSLATIONS = {
     pt: {
@@ -69,7 +73,7 @@
       subscription_sub: 'Consolide sua jornada pela literatura underground: torne-se assinante e veja o pacto infernal ser consumado.',
       subscription_warning: 'Ainda não disponível para este idioma. No momento, as assinaturas são possíveis apenas com as edições em português do Brasil.',
       history_title: 'A Trajetória do Armamento Bélico',
-      history_sub: '18 Anos de Resistência, Tinta e Morte no Underground',
+      history_sub: ANOS_DE_ATIVIDADE + ' Anos de Resistência, Tinta e Morte no Underground',
       history_logos_tag: 'IDENTIDADE PROFANA',
       history_logos_title: 'Evolução das Logos do Armamento Bélico',
       history_logos_sub: 'Todas as insígnias utilizadas pelo fanzine, suas respectivas edições lançadas e o período de uso de cada fase',
@@ -227,7 +231,7 @@
       subscription_sub: 'Subscriptions are currently available only for the Brazilian Portuguese editions.',
       subscription_warning: 'Not yet available for this language. Subscriptions are currently only available for editions in Brazilian Portuguese.',
       history_title: 'The History of Armamento Bélico',
-      history_sub: '18 Years of Resistance, Xerox and Underground Death Metal',
+      history_sub: ANOS_DE_ATIVIDADE + ' Years of Resistance, Xerox and Underground Death Metal',
       history_logos_tag: 'PROFANE IDENTITY',
       history_logos_title: 'Evolution of Armamento Bélico Logos',
       history_logos_sub: 'Every emblem used by the fanzine, the issues released with each, and their active time periods',

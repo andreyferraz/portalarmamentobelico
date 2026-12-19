@@ -2,6 +2,7 @@ package com.armamentobelico.portalarmamentobelico;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
 import java.util.List;
 
 import javax.imageio.ImageIO;
@@ -28,6 +32,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.armamentobelico.portalarmamentobelico.controller.PublicPagesController;
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoFormDTO;
 import com.armamentobelico.portalarmamentobelico.model.IdiomaEdicao;
 import com.armamentobelico.portalarmamentobelico.model.StatusEstoque;
@@ -180,5 +185,29 @@ class PublicCatalogControllerTests {
                 .andExpect(content().string(containsString("history-side-artifacts")))
                 .andExpect(content().string(not(containsString("id=\"history-editions-slider\""))))
                 .andExpect(content().string(containsString("Manifesto Físico")));
+    }
+
+    @Test
+    void deveCalcularAnosDeAtividadeCompletosDesdeJunhoDe2008() {
+        assertEquals(17, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2026, 5, 31)));
+        assertEquals(18, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2026, 6, 1)));
+        assertEquals(18, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2027, 5, 31)));
+        assertEquals(19, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2027, 6, 1)));
+    }
+
+    @Test
+    void deveExibirAnosDeAtividadeEAnoAtualDinamicosNaHistoria() throws Exception {
+        LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+        int anosEsperados = Period.between(LocalDate.of(2008, 6, 1), hoje).getYears();
+        int anoAtual = hoje.getYear();
+
+        mockMvc.perform(get("/historia"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        anosEsperados + " Anos de Resistência, Tinta e Morte no Underground")))
+                .andExpect(content().string(containsString(
+                        "Hoje, em " + anoAtual + ", com " + anosEsperados + " anos de existência ininterrupta")))
+                .andExpect(content().string(containsString(
+                        "Today, celebrating " + anosEsperados + " relentless years")));
     }
 }

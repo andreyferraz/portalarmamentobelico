@@ -1,5 +1,9 @@
 package com.armamentobelico.portalarmamentobelico.controller;
 
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +18,12 @@ public class PublicPagesController {
 
     private static final int LIMITE_DESTAQUES_HOME = 4;
     private static final int LIMITE_SLIDE_HISTORIA = 6;
+    private static final LocalDate DATA_FUNDACAO_ZINE = LocalDate.of(2008, 6, 1);
+    private static final ZoneId ZONA_PORTAL = ZoneId.of("America/Sao_Paulo");
+
+    public static int calcularAnosDeAtividade(LocalDate dataReferencia) {
+        return Math.max(0, Period.between(DATA_FUNDACAO_ZINE, dataReferencia).getYears());
+    }
 
     private final EdicaoService edicaoService;
     private final NoticiaService noticiaService;
@@ -35,7 +45,10 @@ public class PublicPagesController {
 
     @GetMapping("/historia")
     public String historia(Model model) {
+        LocalDate hoje = LocalDate.now(ZONA_PORTAL);
         model.addAttribute("bodyClass", "page-historia");
+        model.addAttribute("anosDeAtividade", calcularAnosDeAtividade(hoje));
+        model.addAttribute("anoAtual", hoje.getYear());
         model.addAttribute("ultimasEdicoes", edicaoService.listarUltimasPublicadas(LIMITE_SLIDE_HISTORIA));
         return "historia";
     }

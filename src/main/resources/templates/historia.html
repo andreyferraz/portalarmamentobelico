@@ -11,7 +11,8 @@
     <div class="section-headline">
       <span class="tape-tag blood">CRÔNICA DE SANGUE E TINTA</span>
       <h1 class="gothic-title" data-i18n="history_title">A Trajetória do Armamento Bélico</h1>
-      <p class="sub-title" data-i18n="history_sub">
+      <p class="sub-title" data-i18n="history_sub"
+         th:text="${anosDeAtividade + ' Anos de Resistência, Tinta e Morte no Underground'}">
         18 Anos de Resistência, Tinta e Morte no Underground
       </p>
       <img th:src="@{/assets/divisor-edicoes.png}" alt="" class="editions-divider" aria-hidden="true">
@@ -50,7 +51,7 @@
           <p>
             Com o passar dos anos e o esgotamento constante de todas as tiragens, o fanzine evoluiu seu processo para a impressão gráfica em papel offset de alta densidade e capas resistentes, mas mantendo rigorosamente a diagramação clássica: texto denso e datilografado, colagens macabras, gravuras medievais de Albrecht Dürer e Gustave Doré, e a ausência absoluta de anúncios comerciais desnecessários.
           </p>
-          <p>
+          <p th:text="${'Hoje, em ' + anoAtual + ', com ' + anosDeAtividade + ' anos de existência ininterrupta, o Armamento Bélico reafirma seu compromisso sagrado: continuar sendo o fanzine impresso mais implacável do underground, apoiando o formato físico (Fitas K7, Vinis, CDs e Zines) até o fim dos tempos.'}">
             Hoje, em 2026, com 18 anos de existência ininterrupta, o Armamento Bélico reafirma seu compromisso sagrado: continuar sendo o fanzine impresso mais implacável do underground, apoiando o formato físico (Fitas K7, Vinis, CDs e Zines) até o fim dos tempos.
           </p>
         </div>
@@ -84,7 +85,7 @@
           <p>
             While expanding its printing capabilities into heavyweight offset paper and matte covers, the zine strictly preserves its timeless aesthetic: dense typewriter typography, grim dark medieval engravings, photocopied band photos, and zero corporate advertising.
           </p>
-          <p>
+          <p th:text="${'Today, celebrating ' + anosDeAtividade + ' relentless years, Armamento Bélico stands firm in its eternal oath: keeping the physical flame of extreme metal alive until the bitter end.'}">
             Today, celebrating 18 relentless years, Armamento Bélico stands firm in its eternal oath: keeping the physical flame of extreme metal alive until the bitter end.
           </p>
         </div>
