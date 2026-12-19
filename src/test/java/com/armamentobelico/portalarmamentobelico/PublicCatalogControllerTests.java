@@ -300,4 +300,14 @@ class PublicCatalogControllerTests {
                 .andExpect(content().string(containsString("https://i.ytimg.com/vi/3JZ_D3ELwOQ/hqdefault.jpg")))
                 .andExpect(content().string(containsString("[ARMAMENTO BÉLICO ZINE #60]")));
     }
+
+    @Test
+    void deveExibirNovaDescricaoNoCardDoYoutubeNaHome() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "Apresentações das edições lançadas, comentários de materiais diversos e sons das bandas entrevistadas.")))
+                .andExpect(content().string(not(containsString("Entrevistas em vídeo"))))
+                .andExpect(content().string(not(containsString("youtube-features"))));
+    }
 }
