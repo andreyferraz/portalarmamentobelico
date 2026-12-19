@@ -15,6 +15,8 @@ import org.sqlite.SQLiteDataSource;
 @Configuration
 public class DatabaseConfig {
 
+    private static final int SQLITE_BUSY_TIMEOUT_MS = 5_000;
+
     @Value("${spring.datasource.url}")
     private String datasourceUrl;
 
@@ -22,6 +24,9 @@ public class DatabaseConfig {
     public DataSource dataSource() {
         SQLiteConfig config = new SQLiteConfig();
         config.enforceForeignKeys(true);
+        config.setJournalMode(SQLiteConfig.JournalMode.WAL);
+        config.setBusyTimeout(SQLITE_BUSY_TIMEOUT_MS);
+        config.setSynchronous(SQLiteConfig.SynchronousMode.NORMAL);
         SQLiteDataSource ds = new SQLiteDataSource(config);
         ds.setUrl(datasourceUrl);
         return ds;
