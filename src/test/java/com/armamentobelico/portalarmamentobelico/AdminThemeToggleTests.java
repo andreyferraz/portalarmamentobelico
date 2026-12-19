@@ -28,7 +28,7 @@ class AdminThemeToggleTests {
                     .toList();
         }
 
-        assertThat(templates).hasSize(12);
+        assertThat(templates).hasSize(14);
 
         for (Path template : templates) {
             String html = Files.readString(template, StandardCharsets.UTF_8);

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.armamentobelico.portalarmamentobelico.dto.BuscaEntrevistaEdicaoDTO;
 import com.armamentobelico.portalarmamentobelico.service.ConfiguracaoPortalService;
 import com.armamentobelico.portalarmamentobelico.service.EdicaoService;
+import com.armamentobelico.portalarmamentobelico.service.LogoHistoriaService;
 import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
 import com.armamentobelico.portalarmamentobelico.utils.PublicJsonUtils;
 
@@ -33,14 +34,17 @@ public class PublicPagesController {
     private final EdicaoService edicaoService;
     private final NoticiaService noticiaService;
     private final ConfiguracaoPortalService configuracaoPortalService;
+    private final LogoHistoriaService logoHistoriaService;
 
     public PublicPagesController(
             EdicaoService edicaoService,
             NoticiaService noticiaService,
-            ConfiguracaoPortalService configuracaoPortalService) {
+            ConfiguracaoPortalService configuracaoPortalService,
+            LogoHistoriaService logoHistoriaService) {
         this.edicaoService = edicaoService;
         this.noticiaService = noticiaService;
         this.configuracaoPortalService = configuracaoPortalService;
+        this.logoHistoriaService = logoHistoriaService;
     }
 
     @GetMapping("/")
@@ -64,6 +68,7 @@ public class PublicPagesController {
         model.addAttribute("anosDeAtividade", calcularAnosDeAtividade(hoje));
         model.addAttribute("anoAtual", hoje.getYear());
         model.addAttribute("ultimasEdicoes", edicaoService.listarUltimasPublicadas(LIMITE_SLIDE_HISTORIA));
+        model.addAttribute("logosHistoria", logoHistoriaService.listarParaPaginaPublica());
         return "historia";
     }
 

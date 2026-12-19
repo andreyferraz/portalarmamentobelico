@@ -210,3 +210,30 @@ CREATE TABLE IF NOT EXISTS configuracao_portal (
 	valor TEXT,
 	atualizado_em TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS logo_historia (
+	id TEXT PRIMARY KEY,
+	titulo_pt TEXT NOT NULL,
+	titulo_en TEXT,
+	ano_inicio INTEGER NOT NULL CHECK (ano_inicio >= 1980 AND ano_inicio <= 2100),
+	ano_fim INTEGER CHECK (ano_fim IS NULL OR (ano_fim >= ano_inicio AND ano_fim <= 2100)),
+	atual INTEGER NOT NULL DEFAULT 0 CHECK (atual IN (0, 1)),
+	edicoes_badge_pt TEXT NOT NULL,
+	edicoes_badge_en TEXT,
+	edicoes_lancadas_pt TEXT NOT NULL,
+	edicoes_lancadas_en TEXT,
+	descricao_pt TEXT NOT NULL,
+	descricao_en TEXT,
+	imagem_path TEXT NOT NULL,
+	ordem_exibicao INTEGER NOT NULL DEFAULT 0 CHECK (ordem_exibicao >= 0 AND ordem_exibicao <= 9999),
+	ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+	criado_em TEXT NOT NULL,
+	atualizado_em TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_logo_historia_publico
+	ON logo_historia (ativo, ordem_exibicao, ano_inicio);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_logo_historia_unica_atual
+	ON logo_historia (atual)
+	WHERE atual = 1;

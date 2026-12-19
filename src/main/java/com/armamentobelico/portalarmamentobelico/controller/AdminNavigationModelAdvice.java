@@ -7,6 +7,7 @@ import com.armamentobelico.portalarmamentobelico.service.AliadoService;
 import com.armamentobelico.portalarmamentobelico.service.EdicaoService;
 import com.armamentobelico.portalarmamentobelico.service.EventoService;
 import com.armamentobelico.portalarmamentobelico.service.IndicacaoBandaService;
+import com.armamentobelico.portalarmamentobelico.service.LogoHistoriaService;
 import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
 
 @ControllerAdvice(assignableTypes = {
@@ -16,6 +17,7 @@ import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
         AdminEventoController.class,
         AdminIndicacaoController.class,
         AdminAliadoController.class,
+        AdminLogoHistoriaController.class,
         AdminConfiguracaoController.class
 })
 public class AdminNavigationModelAdvice {
@@ -25,18 +27,21 @@ public class AdminNavigationModelAdvice {
     private final EventoService eventoService;
     private final IndicacaoBandaService indicacaoBandaService;
     private final AliadoService aliadoService;
+    private final LogoHistoriaService logoHistoriaService;
 
     public AdminNavigationModelAdvice(
             EdicaoService edicaoService,
             NoticiaService noticiaService,
             EventoService eventoService,
             IndicacaoBandaService indicacaoBandaService,
-            AliadoService aliadoService) {
+            AliadoService aliadoService,
+            LogoHistoriaService logoHistoriaService) {
         this.edicaoService = edicaoService;
         this.noticiaService = noticiaService;
         this.eventoService = eventoService;
         this.indicacaoBandaService = indicacaoBandaService;
         this.aliadoService = aliadoService;
+        this.logoHistoriaService = logoHistoriaService;
     }
 
     @ModelAttribute("totalEdicoes")
@@ -52,6 +57,11 @@ public class AdminNavigationModelAdvice {
     @ModelAttribute("totalAliados")
     public long totalAliados() {
         return aliadoService.contarResumoAdmin().total();
+    }
+
+    @ModelAttribute("totalLogosHistoria")
+    public long totalLogosHistoria() {
+        return logoHistoriaService.contarResumoAdmin().total();
     }
 
     @ModelAttribute("eventosPendentes")

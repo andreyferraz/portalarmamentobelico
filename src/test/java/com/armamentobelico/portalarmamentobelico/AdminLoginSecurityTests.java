@@ -221,7 +221,8 @@ class AdminLoginSecurityTests {
                 .andExpect(content().string(containsString("/admin/noticias")))
                 .andExpect(content().string(containsString("/admin/eventos")))
                 .andExpect(content().string(containsString("/admin/indicacoes")))
-                .andExpect(content().string(containsString("/admin/aliados")));
+                .andExpect(content().string(containsString("/admin/aliados")))
+                .andExpect(content().string(containsString("/admin/logos")));
 
         mockMvc.perform(get("/").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())

@@ -3694,18 +3694,6 @@ h1, h2, h3, h4, .gothic-title {
   object-fit: contain;
 }
 
-.logo-era-img-v1 {
-  filter: grayscale(100%) contrast(150%);
-}
-
-.logo-era-img-v2 {
-  filter: grayscale(80%) contrast(130%);
-}
-
-.logo-era-img-v3 {
-  filter: contrast(115%);
-}
-
 .logo-era-body {
   padding: 20px;
   display: flex;

@@ -786,4 +786,35 @@
       syncMotivoVisibility();
     }
   }
+
+  const logoHistoriaForm = document.querySelector("[data-logo-historia-form]");
+  if (logoHistoriaForm) {
+    const atualCheckbox = document.getElementById("logo-atual");
+    const anoFimInput = document.getElementById("logo-ano-fim");
+    if (atualCheckbox && anoFimInput) {
+      const syncAnoFim = () => {
+        if (atualCheckbox.checked) {
+          anoFimInput.value = "";
+          anoFimInput.disabled = true;
+        } else {
+          anoFimInput.disabled = false;
+        }
+      };
+      atualCheckbox.addEventListener("change", syncAnoFim);
+      syncAnoFim();
+    }
+
+    const imagemInput = document.getElementById("logo-imagem");
+    const imagemPreview = document.getElementById("logo-imagem-preview");
+    const imagemPlaceholder = document.getElementById("logo-imagem-placeholder");
+    if (imagemInput && imagemPreview) {
+      imagemInput.addEventListener("change", () => {
+        const file = imagemInput.files && imagemInput.files[0];
+        if (!file) return;
+        imagemPreview.src = URL.createObjectURL(file);
+        imagemPreview.hidden = false;
+        if (imagemPlaceholder) imagemPlaceholder.hidden = true;
+      });
+    }
+  }
 })();
