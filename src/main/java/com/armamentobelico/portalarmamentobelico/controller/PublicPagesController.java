@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.armamentobelico.portalarmamentobelico.dto.BuscaEntrevistaEdicaoDTO;
+import com.armamentobelico.portalarmamentobelico.service.ConfiguracaoPortalService;
 import com.armamentobelico.portalarmamentobelico.service.EdicaoService;
 import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
 import com.armamentobelico.portalarmamentobelico.utils.PublicJsonUtils;
@@ -31,10 +32,15 @@ public class PublicPagesController {
 
     private final EdicaoService edicaoService;
     private final NoticiaService noticiaService;
+    private final ConfiguracaoPortalService configuracaoPortalService;
 
-    public PublicPagesController(EdicaoService edicaoService, NoticiaService noticiaService) {
+    public PublicPagesController(
+            EdicaoService edicaoService,
+            NoticiaService noticiaService,
+            ConfiguracaoPortalService configuracaoPortalService) {
         this.edicaoService = edicaoService;
         this.noticiaService = noticiaService;
+        this.configuracaoPortalService = configuracaoPortalService;
     }
 
     @GetMapping("/")
@@ -44,6 +50,7 @@ public class PublicPagesController {
                 PublicJsonUtils.serializarCatalogoPorIdioma(
                         edicaoService.listarDestaquesHomePorIdioma(LIMITE_DESTAQUES_HOME)));
         model.addAttribute("ultimasNoticias", noticiaService.listarUltimasPublicadasHome());
+        model.addAttribute("videoDestaqueHome", configuracaoPortalService.resolverVideoDestaqueHome());
         return "index";
     }
 

@@ -15,7 +15,8 @@ import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
         AdminNoticiaController.class,
         AdminEventoController.class,
         AdminIndicacaoController.class,
-        AdminAliadoController.class
+        AdminAliadoController.class,
+        AdminConfiguracaoController.class
 })
 public class AdminNavigationModelAdvice {
 

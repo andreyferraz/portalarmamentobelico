@@ -52,6 +52,15 @@
                 <span class="nav-label">Visão Geral</span>
               </a>
             </li>
+            <li>
+              <a th:href="@{/admin/configuracoes}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+                </svg>
+                <span class="nav-label">Configurações</span>
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -466,6 +475,28 @@
                 <a th:href="@{/admin/aliados}" class="btn btn-sm">Gerenciar <span class="visually-hidden">Aliados</span></a>
               </div>
             </article>
+
+            <article class="module-card">
+              <div class="module-card-head">
+                <div class="module-card-title-wrap">
+                  <span class="module-icon-box" aria-hidden="true">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+                    </svg>
+                  </span>
+                  <h3 class="module-card-title">Configurações</h3>
+                </div>
+                <span class="status-badge is-success">Ativo</span>
+              </div>
+              <p class="module-card-desc">
+                Defina configurações globais do portal, como o vídeo do YouTube exibido em destaque na página inicial.
+              </p>
+              <div class="module-card-footer">
+                <span class="module-route">/admin/configuracoes</span>
+                <a th:href="@{/admin/configuracoes}" class="btn btn-sm">Gerenciar <span class="visually-hidden">Configurações</span></a>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -474,7 +505,7 @@
           <div class="panel-toolbar">
             <div>
               <h2 class="section-title" id="table-section-heading">Mapa de Módulos</h2>
-              <span class="kpi-meta" id="modules-visible-count">5 de 5 módulos</span>
+              <span class="kpi-meta" id="modules-visible-count">6 de 6 módulos</span>
             </div>
 
             <div class="search-field">
@@ -535,6 +566,13 @@
                   <td>Cadastro direto (PT / EN)</td>
                   <td><span class="status-badge is-success">Ativo</span></td>
                   <td><a th:href="@{/admin/aliados}" class="btn btn-sm">Abrir <span class="visually-hidden">Aliados</span></a></td>
+                </tr>
+                <tr data-module-row>
+                  <th scope="row">Configurações</th>
+                  <td><code>/admin/configuracoes</code></td>
+                  <td>Configurações globais do portal</td>
+                  <td><span class="status-badge is-success">Ativo</span></td>
+                  <td><a th:href="@{/admin/configuracoes}" class="btn btn-sm">Abrir <span class="visually-hidden">Configurações</span></a></td>
                 </tr>
                 <tr id="modules-empty-row" class="table-empty-row" hidden>
                   <td colspan="5">Nenhum módulo encontrado para o filtro informado.</td>

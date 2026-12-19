@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("abz-admin-color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        document.documentElement.dataset.theme = savedScheme;
+        document.documentElement.style.colorScheme = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>Configurações | Painel Admin — Armamento Bélico Zine</title>
+  <link rel="icon" th:href="@{/assets/logo-armamento-belico.png}" type="image/png">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<body class="admin-body">
+  <a href="#admin-main-title" class="skip-link visually-hidden">Pular para o conteúdo principal</a>
+
+  <div class="admin-shell" id="admin-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Barra lateral -->
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu lateral">
+      <a th:href="@{/admin}" class="sidebar-brand">
+        <img th:src="@{/assets/logo-armamento-belico.png}" alt="" class="sidebar-brand-logo">
+        <span class="sidebar-brand-text">
+          <span class="sidebar-brand-title">Armamento Bélico</span>
+          <span class="sidebar-brand-sub">Painel Administrativo</span>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Módulos do painel">
+        <div class="nav-group">
+          <p class="nav-group-label">Geral</p>
+          <ul class="nav-list">
+            <li>
+              <a th:href="@{/admin}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                  <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                  <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                  <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+                </svg>
+                <span class="nav-label">Visão Geral</span>
+              </a>
+            </li>
+            <li>
+              <a th:href="@{/admin/configuracoes}" class="nav-link" aria-current="page">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+                </svg>
+                <span class="nav-label">Configurações</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-label">Conteúdo</p>
+          <ul class="nav-list">
+            <li>
+              <a th:href="@{/admin/edicoes}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+                </svg>
+                <span class="nav-label">Edições</span>
+                <span class="nav-badge" th:text="${totalEdicoes ?: 0}">0</span>
+              </a>
+            </li>
+            <li>
+              <a th:href="@{/admin/noticias}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                  <path d="M18 14h-8"></path>
+                  <path d="M15 18h-5"></path>
+                  <path d="M10 6h8v4h-8V6Z"></path>
+                </svg>
+                <span class="nav-label">Notícias</span>
+                <span class="nav-badge" th:text="${totalNoticias ?: 0}">0</span>
+              </a>
+            </li>
+            <li>
+              <a th:href="@{/admin/aliados}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span class="nav-label">Aliados</span>
+                <span class="nav-badge" th:text="${totalAliados ?: 0}">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-label">Curadoria</p>
+          <ul class="nav-list">
+            <li>
+              <a th:href="@{/admin/eventos}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="nav-label">Eventos</span>
+                <span class="nav-badge" th:classappend="${(eventosPendentes ?: 0) > 0} ? ' is-alert' : ''" th:text="${eventosPendentes ?: 0}">0</span>
+              </a>
+            </li>
+            <li>
+              <a th:href="@{/admin/indicacoes}" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                <span class="nav-label">Indicações</span>
+                <span class="nav-badge" th:classappend="${(indicacoesPendentes ?: 0) > 0} ? ' is-alert' : ''" th:text="${indicacoesPendentes ?: 0}">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a th:href="@{/}" class="sidebar-action" target="_blank" rel="noopener noreferrer">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span class="sidebar-action-label">Ver site público</span>
+        </a>
+
+        <button type="button" class="sidebar-action" id="theme-toggle-btn" aria-label="Alternar tema" title="Alternar tema">
+          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="sidebar-action-label" id="theme-toggle-label">Alternar tema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Barra superior -->
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="admin-sidebar" aria-label="Abrir menu lateral">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn desktop-collapse-btn" id="sidebar-collapse-btn" aria-expanded="true" aria-controls="admin-sidebar" aria-label="Recolher menu lateral">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+        <div class="topbar-breadcrumb">
+          <a th:href="@{/admin}">Painel</a>
+          <span aria-hidden="true">/</span>
+          <strong>Configurações</strong>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="topbar-user" title="Usuário autenticado">
+          <span class="topbar-user-dot" aria-hidden="true"></span>
+          <span class="topbar-user-name" sec:authentication="name">admin</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+          <button type="submit" class="btn btn-sm">Sair</button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main class="admin-main">
+      <div class="admin-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="admin-main-title" tabindex="-1">Configurações</h1>
+            <p class="page-subtitle">
+              Gerencie definições globais do portal público.
+            </p>
+          </div>
+          <div class="page-actions">
+            <a th:href="@{/}" class="btn" target="_blank" rel="noopener noreferrer">Ver home</a>
+          </div>
+        </div>
+
+        <div class="admin-alert is-success" role="status" th:if="${mensagemSucesso}">
+          <span th:text="${mensagemSucesso}">Configurações salvas com sucesso.</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-dismiss-alert>Fechar</button>
+        </div>
+
+        <div class="admin-alert is-error" role="alert" th:if="${mensagemErro}">
+          <span th:text="${mensagemErro}">Erro ao salvar configurações.</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-dismiss-alert>Fechar</button>
+        </div>
+
+        <div class="admin-form-stack">
+          <form method="post" th:action="@{/admin/configuracoes/youtube-home}" th:object="${configForm}">
+            <section class="panel-card" aria-labelledby="sec-video-home">
+              <div class="form-card-header">
+                <h2 id="sec-video-home" class="section-title">Vídeo em Destaque na Home</h2>
+              </div>
+              <div class="form-card-body">
+                <p class="kpi-meta" style="margin-bottom: 16px;">
+                  Defina manualmente o vídeo do YouTube exibido na seção do canal na página inicial.
+                  Se deixar ambos os campos em branco e salvar, o portal usa automaticamente o vídeo da
+                  edição publicada mais recente com YouTube (ou o vídeo padrão caso nenhuma edição tenha link).
+                </p>
+
+                <div class="form-grid form-grid-2">
+                  <div class="form-field form-span-2">
+                    <label for="youtubeVideoUrl" class="form-label">URL do YouTube</label>
+                    <input id="youtubeVideoUrl" type="text" th:field="*{youtubeVideoUrl}" class="admin-input"
+                      maxlength="300" placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/...">
+                    <span class="kpi-meta">Aceita links <code>youtube.com/watch?v=</code>, <code>youtu.be/</code>, <code>embed/</code> ou <code>shorts/</code>.</span>
+                  </div>
+
+                  <div class="form-field form-span-2">
+                    <label for="youtubeVideoLegenda" class="form-label">Legenda (opcional)</label>
+                    <input id="youtubeVideoLegenda" type="text" th:field="*{youtubeVideoLegenda}" class="admin-input"
+                      maxlength="120" placeholder="Ex.: Armamento Bélico Zine #60">
+                    <span class="kpi-meta">Exibida abaixo do player entre colchetes e usada como texto alternativo/acessibilidade.</span>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
+                  <button type="submit" class="btn btn-primary">Salvar configurações</button>
+                  <button type="button" class="btn" id="limpar-video-home-btn">Limpar campos</button>
+                </div>
+              </div>
+            </section>
+          </form>
+
+          <section class="panel-card" aria-labelledby="sec-preview-video-home" th:if="${videoAtivo != null}">
+            <div class="form-card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <h2 id="sec-preview-video-home" class="section-title">Vídeo atualmente ativo na home</h2>
+              <span class="status-badge is-success" th:text="${videoAtivo.origem.rotulo}">Padrão</span>
+            </div>
+            <div class="form-card-body">
+              <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
+                <img th:src="${'https://i.ytimg.com/vi/' + videoAtivo.videoId + '/hqdefault.jpg'}"
+                  th:alt="${videoAtivo.titulo}"
+                  style="width: 240px; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color, #333);">
+                <div style="display: flex; flex-direction: column; gap: 8px; min-width: 220px; flex: 1;">
+                  <div>
+                    <span class="kpi-label">Legenda exibida</span>
+                    <p style="margin: 4px 0 0; font-family: monospace;" th:text="${videoAtivo.legendaExibicao}">[ARMAMENTO BÉLICO ZINE #58]</p>
+                  </div>
+                  <div>
+                    <span class="kpi-label">ID do vídeo</span>
+                    <p style="margin: 4px 0 0;"><code th:text="${videoAtivo.videoId}">5J1o1DHkekE</code></p>
+                  </div>
+                  <div>
+                    <a th:href="${videoAtivo.url}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+                      Abrir no YouTube
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="admin-toast-region" class="admin-toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script th:src="@{/js/admin.js}" defer></script>
+  <script>
+    (function () {
+      var limparBtn = document.getElementById("limpar-video-home-btn");
+      if (!limparBtn) return;
+      limparBtn.addEventListener("click", function () {
+        var urlInput = document.getElementById("youtubeVideoUrl");
+        var legendaInput = document.getElementById("youtubeVideoLegenda");
+        if (urlInput) urlInput.value = "";
+        if (legendaInput) legendaInput.value = "";
+        if (urlInput) urlInput.focus();
+      });
+    })();
+  </script>
+</body>
+
+</html>

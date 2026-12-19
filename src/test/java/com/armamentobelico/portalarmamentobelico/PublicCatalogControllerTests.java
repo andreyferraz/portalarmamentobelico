@@ -273,4 +273,31 @@ class PublicCatalogControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void deveExibirVideoDaUltimaEdicaoPublicadaNaHomeQuandoNaoHaManual() throws Exception {
+        EdicaoFormDTO form = new EdicaoFormDTO();
+        form.setNumeroEdicao(60);
+        form.setIdioma(IdiomaEdicao.PT);
+        form.setTitulo("Armamento Bélico Zine #60");
+        form.setSubtitulo("Subtítulo #60");
+        form.setMesLancamento("Novembro");
+        form.setAnoLancamento(2026);
+        form.setAnoRevista("Ano 18");
+        form.setPaginas(68);
+        form.setPreco(new BigDecimal("35.00"));
+        form.setStatusEstoque(StatusEstoque.AVAILABLE);
+        form.setDescricao("Descrição #60");
+        form.setPublicado(true);
+        form.setYoutubeUrl("https://www.youtube.com/watch?v=3JZ_D3ELwOQ");
+        form.setCapa(criarPng("capa-60.png"));
+        form.setEntrevistas(List.of(new EdicaoFormDTO.EntrevistaItem("Vulcão", "Brasil", "Death Metal", null)));
+        edicaoService.criar(form);
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-youtube-id=\"3JZ_D3ELwOQ\"")))
+                .andExpect(content().string(containsString("https://i.ytimg.com/vi/3JZ_D3ELwOQ/hqdefault.jpg")))
+                .andExpect(content().string(containsString("[ARMAMENTO BÉLICO ZINE #60]")));
+    }
 }

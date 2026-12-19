@@ -195,18 +195,20 @@
             </div>
 
             <!-- Vídeo incorporado do canal -->
-            <div class="youtube-visual">
-                <div class="youtube-video-container" data-youtube-id="5J1o1DHkekE"
-                    data-youtube-title="Armamento Bélico Zine #58">
+            <div class="youtube-visual" th:if="${videoDestaqueHome != null}">
+                <div class="youtube-video-container"
+                    th:attr="data-youtube-id=${videoDestaqueHome.videoId},data-youtube-title=${videoDestaqueHome.titulo}">
                     <button type="button" class="youtube-facade-btn"
-                        aria-label="Reproduzir vídeo: Armamento Bélico Zine #58">
-                        <img src="https://i.ytimg.com/vi/5J1o1DHkekE/hqdefault.jpg" alt="Armamento Bélico Zine #58"
+                        th:aria-label="${'Reproduzir vídeo: ' + videoDestaqueHome.titulo}">
+                        <img th:src="${'https://i.ytimg.com/vi/' + videoDestaqueHome.videoId + '/hqdefault.jpg'}"
+                            th:alt="${videoDestaqueHome.titulo}"
                             class="youtube-facade-thumb" loading="lazy">
                         <span class="youtube-play-btn" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
                     </button>
                 </div>
                 <p
-                    style="font-size: 0.75rem; color: var(--color-paper-dim); margin-top: 8px; font-family: var(--font-mono);">
+                    style="font-size: 0.75rem; color: var(--color-paper-dim); margin-top: 8px; font-family: var(--font-mono);"
+                    th:text="${videoDestaqueHome.legendaExibicao}">
                     [ARMAMENTO BÉLICO ZINE #58]
                 </p>
             </div>

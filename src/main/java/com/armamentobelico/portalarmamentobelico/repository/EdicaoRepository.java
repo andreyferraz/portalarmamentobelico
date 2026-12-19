@@ -36,4 +36,14 @@ public interface EdicaoRepository extends ListCrudRepository<Edicao, UUID> {
 
     @Query("SELECT * FROM edicao WHERE publicado = 1 AND idioma = :idioma AND numero_edicao > :numero ORDER BY numero_edicao ASC LIMIT 1")
     Optional<Edicao> findProximaEdicaoPublicada(@Param("idioma") String idioma, @Param("numero") Integer numero);
+
+    @Query("""
+            SELECT * FROM edicao
+            WHERE publicado = 1
+              AND youtube_url IS NOT NULL
+              AND TRIM(youtube_url) != ''
+            ORDER BY numero_edicao DESC, CASE WHEN idioma = 'PT' THEN 0 ELSE 1 END ASC
+            LIMIT 1
+            """)
+    Optional<Edicao> findMaisRecentePublicadaComYoutube();
 }

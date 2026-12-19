@@ -204,3 +204,9 @@ CREATE TABLE IF NOT EXISTS acesso_pagina_diario (
 
 CREATE INDEX IF NOT EXISTS idx_acesso_pagina_chave
 	ON acesso_pagina_diario (pagina_chave, data_acesso);
+
+CREATE TABLE IF NOT EXISTS configuracao_portal (
+	chave TEXT PRIMARY KEY,
+	valor TEXT,
+	atualizado_em TEXT NOT NULL
+);
