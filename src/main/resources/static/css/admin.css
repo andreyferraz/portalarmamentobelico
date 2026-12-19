@@ -2086,14 +2086,48 @@ input[type="file"].admin-input::file-selector-button:hover {
   --label-5: "Ações";
 }
 
-/* Repeater de entrevistas com seletor de indicação do radar */
+/* Repeater de entrevistas com seletor de indicação do radar e link de audição */
 .repeater-row-4 {
   grid-template-columns: minmax(180px, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
+}
+
+.repeater-row-5 {
+  grid-template-columns:
+    minmax(160px, 1.15fr)
+    minmax(130px, 1fr)
+    minmax(105px, 0.75fr)
+    minmax(120px, 0.85fr)
+    minmax(180px, 1.35fr)
+    auto;
+}
+
+@media (max-width: 1180px) {
+  .repeater-row-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0.625rem;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background-color: var(--adm-surface-subtle);
+  }
+
+  .repeater-row-5 input[type="url"] {
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 900px) {
   .repeater-row-4 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .repeater-row-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .repeater-row-5 input[type="url"] {
+    grid-column: auto;
   }
 }
 

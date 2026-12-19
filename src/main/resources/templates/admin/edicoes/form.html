@@ -417,18 +417,21 @@
                   <button type="button" class="btn btn-sm" id="add-interview-btn">+ Adicionar entrevista</button>
                 </div>
                 <div id="interviews-list" class="repeater-list">
-                  <div class="repeater-row repeater-row-4" th:each="ent, stat : *{entrevistas}" data-interview-row>
+                  <div class="repeater-row repeater-row-5" th:each="ent, stat : *{entrevistas}" data-interview-row>
                     <select th:field="*{entrevistas[__${stat.index}__].indicacaoBandaId}" class="admin-select" data-interview-indicacao-select aria-label="Vincular indicação do radar">
                       <option value="">— Indicação do radar (opcional) —</option>
                       <option th:each="ind : ${indicacoesElegiveis}"
                         th:value="${ind.id}"
-                        th:attr="data-banda=${ind.nomeBanda},data-pais=${ind.pais}"
+                        th:attr="data-banda=${ind.nomeBanda},data-pais=${ind.pais},data-link-ouvir=${ind.linkAudicao}"
                         th:text="${ind.nomeBanda + ' (' + ind.pais + ') • ' + ind.status.labelAdmin}">
                       </option>
                     </select>
-                    <input type="text" th:field="*{entrevistas[__${stat.index}__].banda}" class="admin-input" placeholder="Banda (ex.: Diabolizer)">
-                    <input type="text" th:field="*{entrevistas[__${stat.index}__].pais}" class="admin-input" placeholder="País (ex.: Turquia)">
-                    <input type="text" th:field="*{entrevistas[__${stat.index}__].estilo}" class="admin-input" placeholder="Estilo (ex.: Death Metal)">
+                    <input type="text" th:field="*{entrevistas[__${stat.index}__].banda}" class="admin-input" placeholder="Banda (ex.: Diabolizer)" aria-label="Nome da banda">
+                    <input type="text" th:field="*{entrevistas[__${stat.index}__].pais}" class="admin-input" placeholder="País (ex.: Turquia)" aria-label="País da banda">
+                    <input type="text" th:field="*{entrevistas[__${stat.index}__].estilo}" class="admin-input" placeholder="Estilo (ex.: Death Metal)" aria-label="Estilo musical">
+                    <input type="url" th:field="*{entrevistas[__${stat.index}__].linkOuvir}" class="admin-input"
+                      placeholder="Link p/ ouvir (https://...)" maxlength="500" inputmode="url"
+                      autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Link para ouvir a banda">
                     <button type="button" class="btn btn-ghost btn-sm" data-remove-row aria-label="Remover entrevista">Remover</button>
                   </div>
                 </div>
@@ -436,7 +439,7 @@
                   <option value="">— Indicação do radar (opcional) —</option>
                   <option th:each="ind : ${indicacoesElegiveis}"
                     th:value="${ind.id}"
-                    th:attr="data-banda=${ind.nomeBanda},data-pais=${ind.pais}"
+                    th:attr="data-banda=${ind.nomeBanda},data-pais=${ind.pais},data-link-ouvir=${ind.linkAudicao}"
                     th:text="${ind.nomeBanda + ' (' + ind.pais + ') • ' + ind.status.labelAdmin}">
                   </option>
                 </template>

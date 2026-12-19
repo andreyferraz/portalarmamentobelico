@@ -8,15 +8,20 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.UUID;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.sqlite.SQLiteDataSource;
 
+import com.armamentobelico.portalarmamentobelico.config.DatabaseConfig;
 import com.armamentobelico.portalarmamentobelico.model.Edicao;
 import com.armamentobelico.portalarmamentobelico.model.EdicaoConteudoExtra;
 import com.armamentobelico.portalarmamentobelico.model.EdicaoEntrevista;
@@ -157,5 +162,53 @@ class EdicaoRepositoryTests {
         assertThat(MoedaEdicao.BRL.formatar(new BigDecimal("30"), IdiomaEdicao.PT)).isEqualTo("R$ 30,00");
         assertThat(MoedaEdicao.EUR.formatar(new BigDecimal("12"), IdiomaEdicao.PT)).isEqualTo("€ 12,00");
         assertThat(MoedaEdicao.EUR.formatar(new BigDecimal("12"), IdiomaEdicao.EN)).isEqualTo("€ 12.00");
+    }
+
+    @Test
+    void devePersistirLinkOuvirOpcionalEmEdicaoEntrevista() {
+        Edicao edicao = edicaoRepository.save(novaEdicao(60, IdiomaEdicao.PT, true));
+
+        entrevistaRepository.save(new EdicaoEntrevista(
+                UUID.randomUUID(), edicao.getId(), "Diabolizer", "Turquia", "Death Metal", 1, null,
+                "https://diabolizer.bandcamp.com", true));
+        entrevistaRepository.save(new EdicaoEntrevista(
+                UUID.randomUUID(), edicao.getId(), "Grave Miasma", "Reino Unido", "Death Metal", 2, null,
+                null, true));
+
+        var salvas = entrevistaRepository.findByEdicaoIdOrderByOrdemAsc(edicao.getId());
+        assertThat(salvas).hasSize(2);
+        assertThat(salvas.get(0).getBanda()).isEqualTo("Diabolizer");
+        assertThat(salvas.get(0).getLinkOuvir()).isEqualTo("https://diabolizer.bandcamp.com");
+        assertThat(salvas.get(1).getBanda()).isEqualTo("Grave Miasma");
+        assertThat(salvas.get(1).getLinkOuvir()).isNull();
+    }
+
+    @Test
+    void deveMigrarTabelaLegadaSemColunaLinkOuvirDeFormaIdempotente() {
+        SQLiteDataSource legacyDs = new SQLiteDataSource();
+        legacyDs.setUrl("jdbc:sqlite:" + tempDir.resolve("legacy-migration-test.db"));
+        DataSource ds = legacyDs;
+        JdbcTemplate legacyJdbc = new JdbcTemplate(ds);
+
+        legacyJdbc.execute("""
+                CREATE TABLE edicao_entrevista (
+                    id TEXT PRIMARY KEY,
+                    edicao_id TEXT NOT NULL,
+                    banda TEXT NOT NULL,
+                    pais TEXT NOT NULL,
+                    estilo TEXT NOT NULL,
+                    ordem INTEGER NOT NULL,
+                    indicacao_banda_id TEXT
+                )
+                """);
+
+        DatabaseConfig.garantirColunaLinkOuvir(legacyJdbc);
+        DatabaseConfig.garantirColunaLinkOuvir(legacyJdbc); // idempotente
+
+        var colunas = legacyJdbc.queryForList("PRAGMA table_info(edicao_entrevista)")
+                .stream()
+                .map(row -> String.valueOf(row.get("name")))
+                .toList();
+        assertThat(colunas).contains("link_ouvir");
     }
 }

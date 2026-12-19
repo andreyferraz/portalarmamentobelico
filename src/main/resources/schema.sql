@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS edicao_entrevista (
 	estilo TEXT NOT NULL,
 	ordem INTEGER NOT NULL,
 	indicacao_banda_id TEXT,
+	link_ouvir TEXT,
 	FOREIGN KEY (edicao_id) REFERENCES edicao(id) ON DELETE CASCADE
 );
 

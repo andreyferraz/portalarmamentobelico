@@ -251,4 +251,58 @@ class EdicaoServiceTests {
                 .containsExactly(58, 57, 56, 55, 54);
         assertThat(catalogoCompleto.get("pt").get(0).bands()).contains("Diabolizer (Turquia)");
     }
+
+    @Test
+    void devePersistirEditarEClonarLinkOuvirDasEntrevistas() throws IOException {
+        EdicaoFormDTO formPt = criarFormBase(61, IdiomaEdicao.PT, "30.00");
+        formPt.setEntrevistas(List.of(
+                new EdicaoFormDTO.EntrevistaItem(
+                        "Diabolizer", "Turquia", "Death Metal", null, "  https://diabolizer.bandcamp.com  "),
+                new EdicaoFormDTO.EntrevistaItem(
+                        "Grave Miasma", "Reino Unido", "Death Metal", null, "   ")));
+
+        Edicao criadaPt = edicaoService.criar(formPt);
+
+        EdicaoDetalhesDTO detalhesPt = edicaoService.buscarDetalhesPublicos(IdiomaEdicao.PT, 61).orElseThrow();
+        assertThat(detalhesPt.entrevistas()).hasSize(2);
+        assertThat(detalhesPt.entrevistas().get(0).getLinkOuvir()).isEqualTo("https://diabolizer.bandcamp.com");
+        assertThat(detalhesPt.entrevistas().get(1).getLinkOuvir()).isNull();
+
+        EdicaoFormDTO carregado = edicaoService.carregarParaEdicao(criadaPt.getId());
+        assertThat(carregado.getEntrevistas()).hasSize(2);
+        assertThat(carregado.getEntrevistas().get(0).getLinkOuvir()).isEqualTo("https://diabolizer.bandcamp.com");
+        assertThat(carregado.getEntrevistas().get(1).getLinkOuvir()).isNull();
+
+        EdicaoFormDTO cloneEn = edicaoService.prepararFormularioVersaoComplementar(criadaPt.getId());
+        assertThat(cloneEn.getEntrevistas()).hasSize(2);
+        assertThat(cloneEn.getEntrevistas().get(0).getLinkOuvir()).isEqualTo("https://diabolizer.bandcamp.com");
+        assertThat(cloneEn.getEntrevistas().get(1).getLinkOuvir()).isNull();
+
+        carregado.getEntrevistas().get(1).setLinkOuvir("https://gravemiasma.bandcamp.com");
+        edicaoService.atualizar(criadaPt.getId(), carregado);
+
+        EdicaoDetalhesDTO atualizado = edicaoService.buscarDetalhesPublicos(IdiomaEdicao.PT, 61).orElseThrow();
+        assertThat(atualizado.entrevistas().get(1).getLinkOuvir()).isEqualTo("https://gravemiasma.bandcamp.com");
+    }
+
+    @Test
+    void deveRejeitarLinkOuvirInvalidoOuPerigosoNasEntrevistas() throws IOException {
+        List<String> urlsInvalidas = List.of(
+                "javascript:alert(1)",
+                "data:text/html,<script>alert(1)</script>",
+                "ftp://diabolizer.com/demo.mp3",
+                "diabolizer.bandcamp.com",
+                "https://",
+                "https://bandcamp.com/" + "a".repeat(490));
+
+        for (String urlInvalida : urlsInvalidas) {
+            EdicaoFormDTO form = criarFormBase(62, IdiomaEdicao.PT, "30.00");
+            form.setEntrevistas(List.of(
+                    new EdicaoFormDTO.EntrevistaItem("Diabolizer", "Turquia", "Death Metal", null, urlInvalida)));
+
+            assertThatThrownBy(() -> edicaoService.criar(form))
+                    .as("Deveria rejeitar link inválido: %s", urlInvalida)
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
 }

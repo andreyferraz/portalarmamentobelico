@@ -4473,8 +4473,18 @@ h1, h2, h3, h4, .gothic-title {
   border-left: 2px solid var(--color-blood);
   padding: 10px 12px;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.edition-interview-info {
+  display: flex;
   flex-direction: column;
   gap: 2px;
+  min-inline-size: 0;
+  flex: 1 1 150px;
 }
 
 .edition-interview-band {
@@ -4487,6 +4497,48 @@ h1, h2, h3, h4, .gothic-title {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--color-paper-dim);
+}
+
+.edition-interview-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--color-blood);
+  background: rgba(139, 0, 0, 0.16);
+  color: var(--color-bone);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.edition-interview-listen-btn i {
+  color: var(--color-blood-glow);
+  transition: color 0.2s ease;
+}
+
+.edition-interview-listen-btn:hover,
+.edition-interview-listen-btn:focus-visible {
+  background: var(--color-blood);
+  border-color: var(--color-blood-glow);
+  color: #ffffff;
+}
+
+.edition-interview-listen-btn:hover i,
+.edition-interview-listen-btn:focus-visible i {
+  color: #ffffff;
+}
+
+.edition-interview-listen-btn:focus-visible {
+  outline: 2px solid var(--color-blood-glow);
+  outline-offset: 2px;
 }
 
 .edition-extras-list {

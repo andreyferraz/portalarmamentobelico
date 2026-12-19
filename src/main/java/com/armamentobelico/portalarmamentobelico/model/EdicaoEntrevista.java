@@ -3,6 +3,7 @@ package com.armamentobelico.portalarmamentobelico.model;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Column;
@@ -10,10 +11,8 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
 @Table("edicao_entrevista")
 public class EdicaoEntrevista implements Persistable<UUID> {
@@ -40,8 +39,27 @@ public class EdicaoEntrevista implements Persistable<UUID> {
     @Column("indicacao_banda_id")
     private UUID indicacaoBandaId;
 
+    @Column("link_ouvir")
+    private String linkOuvir;
+
     @Transient
     private boolean isNew;
+
+    @PersistenceCreator
+    public EdicaoEntrevista() {
+    }
+
+    public EdicaoEntrevista(
+            UUID id,
+            UUID edicaoId,
+            String banda,
+            String pais,
+            String estilo,
+            Integer ordem,
+            UUID indicacaoBandaId,
+            boolean isNew) {
+        this(id, edicaoId, banda, pais, estilo, ordem, indicacaoBandaId, null, isNew);
+    }
 
     @Override
     public UUID getId() {

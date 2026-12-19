@@ -238,8 +238,20 @@
                     </h3>
                     <ul class="edition-interviews-list" id="edition-interviews-list">
                         <li class="edition-interview-item" th:each="ent : ${entrevistas}">
-                            <span class="edition-interview-band" th:text="${ent.banda}">Banda</span>
-                            <span class="edition-interview-meta" th:text="${ent.pais + ' • ' + ent.estilo}">País • Estilo</span>
+                            <div class="edition-interview-info">
+                                <span class="edition-interview-band" th:text="${ent.banda}">Banda</span>
+                                <span class="edition-interview-meta" th:text="${ent.pais + ' • ' + ent.estilo}">País • Estilo</span>
+                            </div>
+                            <a th:if="${ent.linkOuvir != null and !#strings.isEmpty(ent.linkOuvir)}"
+                                th:href="${ent.linkOuvir}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="edition-interview-listen-btn">
+                                <i class="fa-solid fa-headphones" aria-hidden="true"></i>
+                                <span data-i18n="edition_interview_listen"
+                                    th:text="${isPt ? 'Ouvir banda' : 'Listen to band'}">Ouvir banda</span>
+                                <span class="visually-hidden" th:text="${': ' + ent.banda}">: Banda</span>
+                            </a>
                         </li>
                     </ul>
                 </div>

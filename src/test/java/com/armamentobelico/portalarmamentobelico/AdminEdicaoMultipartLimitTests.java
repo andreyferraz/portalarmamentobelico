@@ -129,6 +129,8 @@ class AdminEdicaoMultipartLimitTests {
             appendField(body, boundary, "entrevistas[" + i + "].banda", "Horda " + (i + 1));
             appendField(body, boundary, "entrevistas[" + i + "].pais", "Brasil");
             appendField(body, boundary, "entrevistas[" + i + "].estilo", "Death Metal");
+            appendField(body, boundary, "entrevistas[" + i + "].linkOuvir",
+                    "https://horda" + (i + 1) + ".bandcamp.com");
         }
         for (int i = 0; i < 5; i++) {
             appendField(body, boundary, "conteudosExtras[" + i + "]", "Conteúdo extra " + (i + 1));
@@ -150,7 +152,9 @@ class AdminEdicaoMultipartLimitTests {
                 .hasValueSatisfying(loc -> assertThat(loc).endsWith("/admin/edicoes"));
 
         Edicao criada = edicaoRepository.findByNumeroEdicaoAndIdioma(59, IdiomaEdicao.PT).orElseThrow();
-        assertThat(entrevistaRepository.findByEdicaoIdOrderByOrdemAsc(criada.getId())).hasSize(totalEntrevistas);
+        var salvas = entrevistaRepository.findByEdicaoIdOrderByOrdemAsc(criada.getId());
+        assertThat(salvas).hasSize(totalEntrevistas);
+        assertThat(salvas.get(0).getLinkOuvir()).isEqualTo("https://horda1.bandcamp.com");
     }
 
     private static String extrairCsrf(String html) {

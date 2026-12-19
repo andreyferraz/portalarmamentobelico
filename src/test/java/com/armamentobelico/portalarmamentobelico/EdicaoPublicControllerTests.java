@@ -186,4 +186,46 @@ class EdicaoPublicControllerTests {
                 .andExpect(content().string(containsString("id=\"edition-soldout-alert\"")))
                 .andExpect(content().string(containsString("Esta edição física encontra-se esgotada")));
     }
+
+    @Test
+    void deveExibirBotaoOuvirBandaApenasParaEntrevistasComLinkCadastrado() throws Exception {
+        for (IdiomaEdicao idioma : List.of(IdiomaEdicao.PT, IdiomaEdicao.EN)) {
+            EdicaoFormDTO form = new EdicaoFormDTO();
+            form.setNumeroEdicao(61);
+            form.setIdioma(idioma);
+            form.setTitulo("Armamento Bélico #61" + (idioma == IdiomaEdicao.EN ? " [ENG]" : ""));
+            form.setMesLancamento(idioma == IdiomaEdicao.PT ? "Novembro" : "November");
+            form.setAnoLancamento(2026);
+            form.setAnoRevista(idioma == IdiomaEdicao.PT ? "Ano 18" : "Year 18");
+            form.setPaginas(68);
+            form.setPreco(new BigDecimal(idioma == IdiomaEdicao.PT ? "30.00" : "12.00"));
+            form.setStatusEstoque(StatusEstoque.AVAILABLE);
+            form.setDescricao("Descrição #61");
+            form.setPublicado(true);
+            form.setCapa(criarPng("capa-61-" + idioma.getSlug() + ".png"));
+            form.setEntrevistas(List.of(
+                    new EdicaoFormDTO.EntrevistaItem(
+                            "Diabolizer", "Turquia", "Death Metal", null, "https://diabolizer.bandcamp.com"),
+                    new EdicaoFormDTO.EntrevistaItem(
+                            "Grave Miasma", "Reino Unido", "Death Metal", null, null)));
+            edicaoService.criar(form);
+        }
+
+        mockMvc.perform(get("/edicoes/pt/61"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("class=\"edition-interview-listen-btn\"")))
+                .andExpect(content().string(containsString("href=\"https://diabolizer.bandcamp.com\"")))
+                .andExpect(content().string(containsString("target=\"_blank\"")))
+                .andExpect(content().string(containsString("rel=\"noopener noreferrer\"")))
+                .andExpect(content().string(containsString("Ouvir banda")))
+                .andExpect(content().string(containsString(": Diabolizer")))
+                .andExpect(content().string(containsString("Grave Miasma")))
+                .andExpect(content().string(not(containsString(": Grave Miasma"))));
+
+        mockMvc.perform(get("/edicoes/en/61"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"https://diabolizer.bandcamp.com\"")))
+                .andExpect(content().string(containsString("Listen to band")))
+                .andExpect(content().string(not(containsString(": Grave Miasma"))));
+    }
 }

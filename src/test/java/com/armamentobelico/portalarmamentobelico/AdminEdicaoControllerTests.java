@@ -32,10 +32,15 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.armamentobelico.portalarmamentobelico.dto.IndicacaoPublicFormDTO;
 import com.armamentobelico.portalarmamentobelico.model.Edicao;
 import com.armamentobelico.portalarmamentobelico.model.IdiomaEdicao;
+import com.armamentobelico.portalarmamentobelico.model.IndicacaoBanda;
 import com.armamentobelico.portalarmamentobelico.model.MoedaEdicao;
+import com.armamentobelico.portalarmamentobelico.repository.EdicaoEntrevistaRepository;
 import com.armamentobelico.portalarmamentobelico.repository.EdicaoRepository;
+import com.armamentobelico.portalarmamentobelico.repository.IndicacaoBandaRepository;
+import com.armamentobelico.portalarmamentobelico.service.IndicacaoBandaService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -56,9 +61,21 @@ class AdminEdicaoControllerTests {
     @Autowired
     private EdicaoRepository edicaoRepository;
 
+    @Autowired
+    private EdicaoEntrevistaRepository entrevistaRepository;
+
+    @Autowired
+    private IndicacaoBandaRepository indicacaoRepository;
+
+    @Autowired
+    private IndicacaoBandaService indicacaoBandaService;
+
     @BeforeEach
     void limparBanco() {
+        entrevistaRepository.deleteAll();
+        indicacaoRepository.deleteAll();
         edicaoRepository.deleteAll();
+        indicacaoBandaService.limparRateLimit();
     }
 
     private MockMultipartFile criarCapaPng(String nome) throws IOException {
@@ -142,5 +159,87 @@ class AdminEdicaoControllerTests {
                 .andExpect(redirectedUrl("/admin/edicoes"));
 
         assertThat(edicaoRepository.findById(edicaoPt.getId())).isEmpty();
+    }
+
+    @Test
+    void deveGerenciarLinkOuvirDaBandaNoFormularioAdminEIntegrarComRadar() throws Exception {
+        IndicacaoPublicFormDTO indDto = new IndicacaoPublicFormDTO();
+        indDto.setBandName("Mortem Solis");
+        indDto.setCountry("Brasil");
+        indDto.setReleaseTitle("Promo Tape");
+        indDto.setListenUrl("https://mortemsolis.bandcamp.com");
+        IndicacaoBanda ind = indicacaoBandaService.cadastrarPublico(indDto);
+        indicacaoBandaService.aceitar(ind.getId());
+
+        // 1. Formulário novo deve expor data-link-ouvir nas opções do radar e campo linkOuvir
+        mockMvc.perform(get("/admin/edicoes/nova").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-link-ouvir=\"https://mortemsolis.bandcamp.com\"")))
+                .andExpect(content().string(containsString("name=\"entrevistas[0].linkOuvir\"")));
+
+        // 2. Bloquear URL maliciosa (XSS javascript:) mantendo formulário com erro
+        mockMvc.perform(multipart("/admin/edicoes")
+                        .file(criarCapaPng("capa-60.png"))
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("numeroEdicao", "60")
+                        .param("idioma", "PT")
+                        .param("titulo", "Armamento Bélico #60")
+                        .param("mesLancamento", "Outubro")
+                        .param("anoLancamento", "2026")
+                        .param("anoRevista", "Ano 18")
+                        .param("paginas", "68")
+                        .param("preco", "30.00")
+                        .param("statusEstoque", "AVAILABLE")
+                        .param("descricao", "Descrição edição 60.")
+                        .param("publicado", "true")
+                        .param("entrevistas[0].banda", "Mortem Solis")
+                        .param("entrevistas[0].pais", "Brasil")
+                        .param("entrevistas[0].estilo", "Black Metal")
+                        .param("entrevistas[0].linkOuvir", "javascript:alert(1)"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("http:// ou https://")));
+
+        assertThat(edicaoRepository.findByNumeroEdicaoAndIdioma(60, IdiomaEdicao.PT)).isEmpty();
+
+        // 3. Salvar edição com linkOuvir válido
+        mockMvc.perform(multipart("/admin/edicoes")
+                        .file(criarCapaPng("capa-60.png"))
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("numeroEdicao", "60")
+                        .param("idioma", "PT")
+                        .param("titulo", "Armamento Bélico #60")
+                        .param("mesLancamento", "Outubro")
+                        .param("anoLancamento", "2026")
+                        .param("anoRevista", "Ano 18")
+                        .param("paginas", "68")
+                        .param("preco", "30.00")
+                        .param("statusEstoque", "AVAILABLE")
+                        .param("descricao", "Descrição edição 60.")
+                        .param("publicado", "true")
+                        .param("entrevistas[0].indicacaoBandaId", ind.getId().toString())
+                        .param("entrevistas[0].banda", "Mortem Solis")
+                        .param("entrevistas[0].pais", "Brasil")
+                        .param("entrevistas[0].estilo", "Black Metal")
+                        .param("entrevistas[0].linkOuvir", "https://mortemsolis.bandcamp.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/edicoes"));
+
+        Edicao criada = edicaoRepository.findByNumeroEdicaoAndIdioma(60, IdiomaEdicao.PT).orElseThrow();
+        var entrevistas = entrevistaRepository.findByEdicaoIdOrderByOrdemAsc(criada.getId());
+        assertThat(entrevistas).hasSize(1);
+        assertThat(entrevistas.get(0).getLinkOuvir()).isEqualTo("https://mortemsolis.bandcamp.com");
+
+        // 4. Editar e clonar devem exibir o link preenchido no formulário
+        mockMvc.perform(get("/admin/edicoes/" + criada.getId() + "/editar").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"https://mortemsolis.bandcamp.com\"")));
+
+        mockMvc.perform(get("/admin/edicoes/nova")
+                        .param("origemId", criada.getId().toString())
+                        .with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"https://mortemsolis.bandcamp.com\"")));
     }
 }

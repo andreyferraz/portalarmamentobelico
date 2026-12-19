@@ -367,6 +367,7 @@
         if (inputs[0]) inputs[0].name = `entrevistas[${idx}].banda`;
         if (inputs[1]) inputs[1].name = `entrevistas[${idx}].pais`;
         if (inputs[2]) inputs[2].name = `entrevistas[${idx}].estilo`;
+        if (inputs[3]) inputs[3].name = `entrevistas[${idx}].linkOuvir`;
       });
     }
 
@@ -381,6 +382,7 @@
         const inputs = row.querySelectorAll("input");
         if (inputs[0] && opt.dataset.banda) inputs[0].value = opt.dataset.banda;
         if (inputs[1] && opt.dataset.pais) inputs[1].value = opt.dataset.pais;
+        if (inputs[3] && opt.dataset.linkOuvir) inputs[3].value = opt.dataset.linkOuvir;
       });
     }
 
@@ -388,16 +390,17 @@
       addInterviewBtn.addEventListener("click", () => {
         const idx = interviewsList.querySelectorAll("[data-interview-row]").length;
         const row = document.createElement("div");
-        row.className = "repeater-row repeater-row-4";
+        row.className = "repeater-row repeater-row-5";
         row.setAttribute("data-interview-row", "");
         const optionsHtml = indicacaoOptionsTemplate
           ? indicacaoOptionsTemplate.innerHTML
           : '<option value="">— Indicação do radar (opcional) —</option>';
         row.innerHTML = `
           <select name="entrevistas[${idx}].indicacaoBandaId" class="admin-select" data-interview-indicacao-select aria-label="Vincular indicação do radar">${optionsHtml}</select>
-          <input type="text" name="entrevistas[${idx}].banda" class="admin-input" placeholder="Banda (ex.: Diabolizer)">
-          <input type="text" name="entrevistas[${idx}].pais" class="admin-input" placeholder="País (ex.: Turquia)">
-          <input type="text" name="entrevistas[${idx}].estilo" class="admin-input" placeholder="Estilo (ex.: Death Metal)">
+          <input type="text" name="entrevistas[${idx}].banda" class="admin-input" placeholder="Banda (ex.: Diabolizer)" aria-label="Nome da banda">
+          <input type="text" name="entrevistas[${idx}].pais" class="admin-input" placeholder="País (ex.: Turquia)" aria-label="País da banda">
+          <input type="text" name="entrevistas[${idx}].estilo" class="admin-input" placeholder="Estilo (ex.: Death Metal)" aria-label="Estilo musical">
+          <input type="url" name="entrevistas[${idx}].linkOuvir" class="admin-input" placeholder="Link p/ ouvir (https://...)" maxlength="500" inputmode="url" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Link para ouvir a banda">
           <button type="button" class="btn btn-ghost btn-sm" data-remove-row aria-label="Remover entrevista">Remover</button>
         `;
         interviewsList.appendChild(row);

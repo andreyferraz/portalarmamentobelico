@@ -70,5 +70,10 @@ public class EdicaoFormDTO {
         private String pais;
         private String estilo;
         private UUID indicacaoBandaId;
+        private String linkOuvir;
+
+        public EntrevistaItem(String banda, String pais, String estilo, UUID indicacaoBandaId) {
+            this(banda, pais, estilo, indicacaoBandaId, null);
+        }
     }
 }

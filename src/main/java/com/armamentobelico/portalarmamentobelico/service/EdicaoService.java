@@ -2,6 +2,8 @@ package com.armamentobelico.portalarmamentobelico.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,6 +42,7 @@ import com.armamentobelico.portalarmamentobelico.utils.ValidationUtils;
 public class EdicaoService {
 
     public static final int MAX_FOTOS_EXTRAS = 5;
+    private static final int MAX_LINK_OUVIR_LENGTH = 500;
 
     private static final Pattern YOUTUBE_ID_PATTERN = Pattern.compile(
             "(?:youtube\\.com/(?:watch\\?(?:.*&)?v=|embed/|shorts/)|youtu\\.be/)([A-Za-z0-9_-]{11})");
@@ -153,7 +156,7 @@ public class EdicaoService {
 
         List<EdicaoFormDTO.EntrevistaItem> entrevistas = entrevistaRepository.findByEdicaoIdOrderByOrdemAsc(id).stream()
                 .map(ent -> new EdicaoFormDTO.EntrevistaItem(
-                        ent.getBanda(), ent.getPais(), ent.getEstilo(), ent.getIndicacaoBandaId()))
+                        ent.getBanda(), ent.getPais(), ent.getEstilo(), ent.getIndicacaoBandaId(), ent.getLinkOuvir()))
                 .toList();
         form.setEntrevistas(new ArrayList<>(entrevistas));
 
@@ -203,7 +206,7 @@ public class EdicaoService {
         List<EdicaoFormDTO.EntrevistaItem> entrevistas = entrevistaRepository
                 .findByEdicaoIdOrderByOrdemAsc(origem.getId()).stream()
                 .map(ent -> new EdicaoFormDTO.EntrevistaItem(
-                        ent.getBanda(), ent.getPais(), ent.getEstilo(), ent.getIndicacaoBandaId()))
+                        ent.getBanda(), ent.getPais(), ent.getEstilo(), ent.getIndicacaoBandaId(), ent.getLinkOuvir()))
                 .toList();
         form.setEntrevistas(new ArrayList<>(entrevistas));
 
@@ -456,6 +459,8 @@ public class EdicaoService {
             }
         }
 
+        validarEntrevistas(form.getEntrevistas());
+
         boolean duplicada = (idAtual == null)
                 ? edicaoRepository.existsByNumeroEdicaoAndIdioma(form.getNumeroEdicao(), form.getIdioma())
                 : edicaoRepository.existsByNumeroEdicaoAndIdiomaAndIdNot(form.getNumeroEdicao(), form.getIdioma(), idAtual);
@@ -562,14 +567,57 @@ public class EdicaoService {
             if (item == null || isBlank(item.getBanda())) {
                 continue;
             }
+            String banda = item.getBanda().trim();
             String pais = isBlank(item.getPais()) ? "—" : item.getPais().trim();
             String estilo = isBlank(item.getEstilo()) ? "Metal Extremo" : item.getEstilo().trim();
+            String linkOuvir = normalizarEValidarLinkOuvir(item.getLinkOuvir(), banda);
             EdicaoEntrevista entidade = new EdicaoEntrevista(
-                    UUID.randomUUID(), edicaoId, item.getBanda().trim(), pais, estilo, ordem++,
-                    item.getIndicacaoBandaId(), true);
+                    UUID.randomUUID(), edicaoId, banda, pais, estilo, ordem++,
+                    item.getIndicacaoBandaId(), linkOuvir, true);
             salvas.add(entrevistaRepository.save(entidade));
         }
         return salvas;
+    }
+
+    private void validarEntrevistas(List<EdicaoFormDTO.EntrevistaItem> entrevistas) {
+        if (entrevistas == null || entrevistas.isEmpty()) {
+            return;
+        }
+        for (EdicaoFormDTO.EntrevistaItem item : entrevistas) {
+            if (item == null || isBlank(item.getBanda())) {
+                continue;
+            }
+            normalizarEValidarLinkOuvir(item.getLinkOuvir(), item.getBanda().trim());
+        }
+    }
+
+    private String normalizarEValidarLinkOuvir(String url, String nomeBanda) {
+        String limpo = normalizarTextoOpcional(url);
+        if (limpo == null) {
+            return null;
+        }
+        if (limpo.length() > MAX_LINK_OUVIR_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Link para ouvir a banda \"" + nomeBanda + "\" deve ter no máximo "
+                            + MAX_LINK_OUVIR_LENGTH + " caracteres.");
+        }
+        try {
+            URI uri = new URI(limpo);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null
+                    || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))
+                    || host == null || host.isBlank()) {
+                throw new IllegalArgumentException(
+                        "Link para ouvir a banda \"" + nomeBanda
+                                + "\" inválido. Informe uma URL válida iniciando com http:// ou https://.");
+            }
+            return limpo;
+        } catch (URISyntaxException ex) {
+            throw new IllegalArgumentException(
+                    "Link para ouvir a banda \"" + nomeBanda
+                            + "\" inválido. Informe uma URL válida iniciando com http:// ou https://.");
+        }
     }
 
     private void salvarConteudosExtras(UUID edicaoId, List<String> conteudosExtras) {

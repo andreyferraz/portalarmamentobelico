@@ -3,8 +3,11 @@ package com.armamentobelico.portalarmamentobelico.config;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
@@ -27,6 +30,21 @@ public class DatabaseConfig {
     @Bean
     public JdbcTemplate jdbcTemplate(DataSource dataSource) {
         return new JdbcTemplate(dataSource);
+    }
+
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    public ApplicationRunner sqliteSchemaMigrationRunner(JdbcTemplate jdbcTemplate) {
+        return args -> garantirColunaLinkOuvir(jdbcTemplate);
+    }
+
+    public static void garantirColunaLinkOuvir(JdbcTemplate jdbcTemplate) {
+        boolean colunaExiste = jdbcTemplate.queryForList("PRAGMA table_info(edicao_entrevista)")
+                .stream()
+                .anyMatch(row -> "link_ouvir".equalsIgnoreCase(String.valueOf(row.get("name"))));
+        if (!colunaExiste) {
+            jdbcTemplate.execute("ALTER TABLE edicao_entrevista ADD COLUMN link_ouvir TEXT");
+        }
     }
 
 }
