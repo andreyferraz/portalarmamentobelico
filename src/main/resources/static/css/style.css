@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* --- GOOGLE FONTS IMPORT --- */
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Special+Elite&family=UnifrakturMaguntia&family=Cinzel:wght@700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Special+Elite&family=Cinzel:wght@700;900&display=swap');
 
 /* --- VARIÁVEIS CSS DO TEMA DAS TREVAS --- */
 :root {
@@ -26,7 +26,6 @@
   --border-decay: #2e2e2e;
   --border-rough: #44413c;
 
-  --font-gothic: 'UnifrakturMaguntia', 'Pirata One', serif;
   --font-pirata: 'Pirata One', cursive, serif;
   --font-typewriter: 'Special Elite', 'Courier Prime', monospace;
   --font-mono: 'Courier Prime', monospace;
@@ -124,7 +123,7 @@ img {
 
 /* Tipografia Estilizada */
 h1, h2, h3, h4, .gothic-title {
-  font-family: var(--font-gothic);
+  font-family: var(--font-pirata);
   letter-spacing: normal;
   font-weight: normal;
   color: var(--color-bone);
@@ -245,7 +244,7 @@ h1, h2, h3, h4, .gothic-title {
 }
 
 .logo-title {
-  font-family: var(--font-gothic);
+  font-family: var(--font-pirata);
   font-size: 1.55rem;
   line-height: 1.1;
   color: #ffffff;
@@ -2049,7 +2048,7 @@ h1, h2, h3, h4, .gothic-title {
 }
 
 .ally-logo-fallback {
-  font-family: var(--font-gothic);
+  font-family: var(--font-pirata);
   font-size: 1.35rem;
   color: #fff;
   text-align: center;
