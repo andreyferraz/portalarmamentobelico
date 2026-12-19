@@ -49,6 +49,7 @@ class AdminEdicaoMultipartLimitTests {
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + tempDir.resolve("multipart-limit-test.db"));
         registry.add("upload.dir", () -> tempDir.resolve("uploads").toString());
+        registry.add("server.servlet.session.cookie.secure", () -> "false");
     }
 
     @LocalServerPort
