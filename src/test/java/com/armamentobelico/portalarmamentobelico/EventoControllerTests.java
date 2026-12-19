@@ -277,4 +277,22 @@ class EventoControllerTests {
         assertEquals(0, eventoRepository.count());
         assertFalse(Files.exists(tempDir.resolve("uploads").resolve(flyerPath)));
     }
+
+    @Test
+    void naoDevePermitirBurlarRateLimitComHeaderXForwardedForFalso() throws Exception {
+        for (int i = 1; i <= 5; i++) {
+            mockMvc.perform(multipart("/eventos")
+                            .with(csrf())
+                            .header("X-Forwarded-For", "198.51.100." + i)
+                            .param("title", "Teste Spoof " + i))
+                    .andExpect(status().is3xxRedirection());
+        }
+
+        mockMvc.perform(multipart("/eventos")
+                        .with(csrf())
+                        .header("X-Forwarded-For", "198.51.100.6")
+                        .param("title", "Teste Spoof 6"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("eventoErro", containsString("Limite temporário de envios atingido")));
+    }
 }

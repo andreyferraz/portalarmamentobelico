@@ -232,6 +232,30 @@ class IndicacaoControllerTests {
         assertThat(indicacaoRepository.findById(ind.getId())).isEmpty();
     }
 
+    @Test
+    void naoDevePermitirBurlarRateLimitComHeaderXForwardedForFalso() throws Exception {
+        for (int i = 1; i <= 5; i++) {
+            mockMvc.perform(post("/indique")
+                            .with(csrf())
+                            .header("X-Forwarded-For", "198.51.100." + i)
+                            .param("bandName", "Banda Spoof " + i)
+                            .param("country", "Brasil")
+                            .param("releaseTitle", "Demo " + i)
+                            .param("listenUrl", "https://spoof" + i + ".bandcamp.com"))
+                    .andExpect(status().is3xxRedirection());
+        }
+
+        mockMvc.perform(post("/indique")
+                        .with(csrf())
+                        .header("X-Forwarded-For", "198.51.100.6")
+                        .param("bandName", "Banda Spoof 6")
+                        .param("country", "Brasil")
+                        .param("releaseTitle", "Demo 6")
+                        .param("listenUrl", "https://spoof6.bandcamp.com"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Limite temporário de envios atingido")));
+    }
+
     private IndicacaoBanda criarIndicacao(String nome, String pais, StatusIndicacaoBanda status, Instant agora) {
         return new IndicacaoBanda(
                 UUID.randomUUID(),

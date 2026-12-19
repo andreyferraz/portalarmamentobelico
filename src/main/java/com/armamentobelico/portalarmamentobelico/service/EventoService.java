@@ -8,14 +8,11 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +29,7 @@ import com.armamentobelico.portalarmamentobelico.model.Evento;
 import com.armamentobelico.portalarmamentobelico.model.PapelPublicador;
 import com.armamentobelico.portalarmamentobelico.model.StatusModeracaoEvento;
 import com.armamentobelico.portalarmamentobelico.repository.EventoRepository;
+import com.armamentobelico.portalarmamentobelico.utils.IpRateLimiter;
 import com.armamentobelico.portalarmamentobelico.utils.ValidationUtils;
 
 @Service
@@ -49,21 +47,23 @@ public class EventoService {
             "image/webp",
             "image/gif");
 
+    private static final String MENSAGEM_RATE_LIMIT =
+            "Limite temporário de envios atingido. Aguarde alguns minutos antes de enviar outro evento.";
+
     private final EventoRepository eventoRepository;
     private final FileUploadService fileUploadService;
     private final Clock clock;
-    private final int maxEnviosPorIp;
-    private final Duration janelaRateLimit;
-    private final ConcurrentHashMap<String, Deque<Instant>> enviosPorIp = new ConcurrentHashMap<>();
+    private final IpRateLimiter rateLimiter;
 
     @Autowired
     public EventoService(
             EventoRepository eventoRepository,
             FileUploadService fileUploadService,
             @Value("${app.eventos.rate-limit.max-envios:5}") int maxEnviosPorIp,
-            @Value("${app.eventos.rate-limit.janela-minutos:15}") long janelaMinutos) {
+            @Value("${app.eventos.rate-limit.janela-minutos:15}") long janelaMinutos,
+            @Value("${app.eventos.rate-limit.max-ips:" + IpRateLimiter.MAX_IPS_RASTREADOS_PADRAO + "}") int maxIpsRastreados) {
         this(eventoRepository, fileUploadService, Clock.system(ZONA_PORTAL), maxEnviosPorIp,
-                Duration.ofMinutes(Math.max(1, janelaMinutos)));
+                Duration.ofMinutes(Math.max(1, janelaMinutos)), maxIpsRastreados);
     }
 
     public EventoService(
@@ -72,11 +72,22 @@ public class EventoService {
             Clock clock,
             int maxEnviosPorIp,
             Duration janelaRateLimit) {
+        this(eventoRepository, fileUploadService, clock, maxEnviosPorIp, janelaRateLimit,
+                IpRateLimiter.MAX_IPS_RASTREADOS_PADRAO);
+    }
+
+    public EventoService(
+            EventoRepository eventoRepository,
+            FileUploadService fileUploadService,
+            Clock clock,
+            int maxEnviosPorIp,
+            Duration janelaRateLimit,
+            int maxIpsRastreados) {
         this.eventoRepository = eventoRepository;
         this.fileUploadService = fileUploadService;
         this.clock = clock;
-        this.maxEnviosPorIp = Math.max(1, maxEnviosPorIp);
-        this.janelaRateLimit = janelaRateLimit;
+        this.rateLimiter = new IpRateLimiter(clock, maxEnviosPorIp, janelaRateLimit, maxIpsRastreados,
+                MENSAGEM_RATE_LIMIT);
     }
 
     public record ResumoAdminEventos(
@@ -91,25 +102,11 @@ public class EventoService {
     }
 
     public void limparRateLimit() {
-        enviosPorIp.clear();
+        rateLimiter.limpar();
     }
 
     public void verificarERegistrarLimiteIp(String ipCliente) {
-        String chave = (ipCliente == null || ipCliente.isBlank()) ? "desconhecido" : ipCliente.trim();
-        Instant agora = Instant.now(clock);
-        Instant limiteJanela = agora.minus(janelaRateLimit);
-
-        Deque<Instant> timestamps = enviosPorIp.computeIfAbsent(chave, k -> new ArrayDeque<>());
-        synchronized (timestamps) {
-            while (!timestamps.isEmpty() && timestamps.peekFirst().isBefore(limiteJanela)) {
-                timestamps.pollFirst();
-            }
-            if (timestamps.size() >= maxEnviosPorIp) {
-                throw new IllegalArgumentException(
-                        "Limite temporário de envios atingido. Aguarde alguns minutos antes de enviar outro evento.");
-            }
-            timestamps.addLast(agora);
-        }
+        rateLimiter.verificarERegistrar(ipCliente);
     }
 
     public Evento submeterEventoPublico(EventoPublicFormDTO dto) {

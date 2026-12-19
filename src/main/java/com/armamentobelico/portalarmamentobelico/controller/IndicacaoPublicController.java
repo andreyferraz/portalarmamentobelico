@@ -54,7 +54,7 @@ public class IndicacaoPublicController {
         }
 
         try {
-            indicacaoService.verificarERegistrarLimiteIp(extrairIpCliente(request));
+            indicacaoService.verificarERegistrarLimiteIp(request.getRemoteAddr());
             IndicacaoBanda salva = indicacaoService.cadastrarPublico(form);
             redirectAttributes.addFlashAttribute(
                     "indicacaoSucesso",
@@ -88,13 +88,5 @@ public class IndicacaoPublicController {
         model.addAttribute("bodyClass", "page-indique");
         model.addAttribute("indicacoesPublicas", indicacoesPublicas);
         model.addAttribute("totalIndicacoesPublicas", indicacoesPublicas.size());
-    }
-
-    private static String extrairIpCliente(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

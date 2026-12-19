@@ -73,7 +73,7 @@ public class EventoPublicController {
         }
 
         try {
-            eventoService.verificarERegistrarLimiteIp(extrairIpCliente(request));
+            eventoService.verificarERegistrarLimiteIp(request.getRemoteAddr());
             Evento salvo = eventoService.submeterEventoPublico(form);
             redirectAttributes.addFlashAttribute(
                     "eventoSucesso",
@@ -91,13 +91,5 @@ public class EventoPublicController {
         if (!eventosEnabled) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-    }
-
-    private static String extrairIpCliente(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

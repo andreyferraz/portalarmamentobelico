@@ -7,10 +7,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +17,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -41,6 +38,7 @@ import com.armamentobelico.portalarmamentobelico.model.StatusIndicacaoBanda;
 import com.armamentobelico.portalarmamentobelico.repository.EdicaoEntrevistaRepository;
 import com.armamentobelico.portalarmamentobelico.repository.EdicaoEntrevistaRepository.EntrevistaPublicadaRow;
 import com.armamentobelico.portalarmamentobelico.repository.IndicacaoBandaRepository;
+import com.armamentobelico.portalarmamentobelico.utils.IpRateLimiter;
 import com.armamentobelico.portalarmamentobelico.utils.ValidationUtils;
 
 @Service
@@ -123,21 +121,23 @@ public class IndicacaoBandaService {
             Map.entry("uruguay", "uruguai"),
             Map.entry("paraguay", "paraguai"));
 
+    private static final String MENSAGEM_RATE_LIMIT =
+            "Limite temporário de envios atingido. Aguarde alguns minutos antes de enviar outra indicação.";
+
     private final IndicacaoBandaRepository indicacaoRepository;
     private final EdicaoEntrevistaRepository entrevistaRepository;
     private final Clock clock;
-    private final int maxEnviosPorIp;
-    private final Duration janelaRateLimit;
-    private final ConcurrentHashMap<String, Deque<Instant>> enviosPorIp = new ConcurrentHashMap<>();
+    private final IpRateLimiter rateLimiter;
 
     @Autowired
     public IndicacaoBandaService(
             IndicacaoBandaRepository indicacaoRepository,
             EdicaoEntrevistaRepository entrevistaRepository,
             @Value("${app.indicacoes.rate-limit.max-envios:5}") int maxEnviosPorIp,
-            @Value("${app.indicacoes.rate-limit.janela-minutos:15}") long janelaMinutos) {
+            @Value("${app.indicacoes.rate-limit.janela-minutos:15}") long janelaMinutos,
+            @Value("${app.indicacoes.rate-limit.max-ips:" + IpRateLimiter.MAX_IPS_RASTREADOS_PADRAO + "}") int maxIpsRastreados) {
         this(indicacaoRepository, entrevistaRepository, Clock.system(ZONA_PORTAL), maxEnviosPorIp,
-                Duration.ofMinutes(Math.max(1, janelaMinutos)));
+                Duration.ofMinutes(Math.max(1, janelaMinutos)), maxIpsRastreados);
     }
 
     public IndicacaoBandaService(
@@ -146,11 +146,22 @@ public class IndicacaoBandaService {
             Clock clock,
             int maxEnviosPorIp,
             Duration janelaRateLimit) {
+        this(indicacaoRepository, entrevistaRepository, clock, maxEnviosPorIp, janelaRateLimit,
+                IpRateLimiter.MAX_IPS_RASTREADOS_PADRAO);
+    }
+
+    public IndicacaoBandaService(
+            IndicacaoBandaRepository indicacaoRepository,
+            EdicaoEntrevistaRepository entrevistaRepository,
+            Clock clock,
+            int maxEnviosPorIp,
+            Duration janelaRateLimit,
+            int maxIpsRastreados) {
         this.indicacaoRepository = indicacaoRepository;
         this.entrevistaRepository = entrevistaRepository;
         this.clock = clock;
-        this.maxEnviosPorIp = Math.max(1, maxEnviosPorIp);
-        this.janelaRateLimit = janelaRateLimit;
+        this.rateLimiter = new IpRateLimiter(clock, maxEnviosPorIp, janelaRateLimit, maxIpsRastreados,
+                MENSAGEM_RATE_LIMIT);
     }
 
     public record ResumoAdminIndicacoes(
@@ -198,25 +209,11 @@ public class IndicacaoBandaService {
     }
 
     public void limparRateLimit() {
-        enviosPorIp.clear();
+        rateLimiter.limpar();
     }
 
     public void verificarERegistrarLimiteIp(String ipCliente) {
-        String chave = (ipCliente == null || ipCliente.isBlank()) ? "desconhecido" : ipCliente.trim();
-        Instant agora = Instant.now(clock);
-        Instant limiteJanela = agora.minus(janelaRateLimit);
-
-        Deque<Instant> timestamps = enviosPorIp.computeIfAbsent(chave, k -> new ArrayDeque<>());
-        synchronized (timestamps) {
-            while (!timestamps.isEmpty() && timestamps.peekFirst().isBefore(limiteJanela)) {
-                timestamps.pollFirst();
-            }
-            if (timestamps.size() >= maxEnviosPorIp) {
-                throw new IllegalArgumentException(
-                        "Limite temporário de envios atingido. Aguarde alguns minutos antes de enviar outra indicação.");
-            }
-            timestamps.addLast(agora);
-        }
+        rateLimiter.verificarERegistrar(ipCliente);
     }
 
     @Transactional(readOnly = true)
