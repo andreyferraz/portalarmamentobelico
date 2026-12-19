@@ -244,4 +244,36 @@ class AdminLoginSecurityTests {
                 .andReturn();
         assertThat(jsResult.getRequest().getSession(false)).isNull();
     }
+
+    @Test
+    void allPublicPagesAndAssetsAreAccessibleWhenAnonymous() throws Exception {
+        for (String path : new String[] { "/historia", "/arquivo", "/assinatura", "/privacidade", "/aliados" }) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().isOk());
+        }
+
+        MvcResult assetResult = mockMvc.perform(get("/assets/logo-armamento-belico.png"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(assetResult.getRequest().getSession(false)).isNull();
+    }
+
+    @Test
+    void unknownRoutesAreDeniedByDefault() throws Exception {
+        mockMvc.perform(get("/rota-nao-permitida").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/rota-secreta").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/rota-nao-permitida"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/?login=required"));
+    }
+
+    @Test
+    void nonAdminUserIsForbiddenFromAdminPanel() throws Exception {
+        mockMvc.perform(get("/admin").with(user("leitor").roles("USER")))
+                .andExpect(status().isForbidden());
+    }
 }

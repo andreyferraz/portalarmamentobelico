@@ -38,8 +38,15 @@ public class SecurityConfig {
                                 "/",
                                 "/index",
                                 "/login",
+                                "/error",
+                                "/historia",
+                                "/arquivo",
+                                "/assinatura",
+                                "/privacidade",
+                                "/aliados",
                                 "/css/**",
                                 "/js/**",
+                                "/assets/**",
                                 "/img/**",
                                 "/static/**",
                                 "/uploads/**",
@@ -53,8 +60,8 @@ public class SecurityConfig {
                                 "/favicon.ico",
                                 "/webjars/**")
                         .permitAll()
-                        .requestMatchers("/admin", "/admin/**").authenticated()
-                        .anyRequest().permitAll())
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        .anyRequest().denyAll())
                 .formLogin(form -> form
                         .loginPage("/?login=required")
                         .loginProcessingUrl("/login")
