@@ -9,9 +9,10 @@
 
     <main class="main-wrapper">
         <div class="section-headline">
-            <span class="tape-tag dark">CATÁLOGO HISTÓRICO GERAL</span>
+            <span class="tape-tag blood">CATÁLOGO HISTÓRICO GERAL</span>
             <h1 class="gothic-title" data-i18n="archive_title">Arquivo do Necrotério - Todas as Edições</h1>
-            <p class="sub-title" data-i18n="archive_sub">
+            <p class="sub-title" data-i18n="archive_sub"
+                th:text="${'O registro histórico de ' + anosDeAtividade + ' anos de publicações impressas'}">
                 O registro histórico de 18 anos de publicações impressas
             </p>
             <img th:src="@{/assets/divisor-edicoes.png}" alt="" class="editions-divider" aria-hidden="true">

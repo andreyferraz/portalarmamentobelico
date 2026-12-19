@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.awt.Color;
@@ -137,9 +138,15 @@ class PublicCatalogControllerTests {
         cadastrar(59, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, false); // rascunho
         cadastrar(58, IdiomaEdicao.EN, "12.00", StatusEstoque.AVAILABLE, true);
 
+        LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+        int anosEsperados = Period.between(LocalDate.of(2008, 6, 1), hoje).getYears();
+
         mockMvc.perform(get("/arquivo"))
                 .andExpect(status().isOk())
+                .andExpect(model().attribute("anosDeAtividade", anosEsperados))
                 .andExpect(content().string(containsString("class=\"page-arquivo\"")))
+                .andExpect(content().string(containsString("<span class=\"tape-tag blood\">CATÁLOGO HISTÓRICO GERAL</span>")))
+                .andExpect(content().string(containsString("O registro histórico de " + anosEsperados + " anos de publicações impressas")))
                 .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
                 .andExpect(content().string(containsString("id=\"catalog-page-data\"")))
                 .andExpect(content().string(containsString("/edicoes/pt/58")))
@@ -208,6 +215,17 @@ class PublicCatalogControllerTests {
                 .andExpect(content().string(containsString(
                         "Hoje, em " + anoAtual + ", com " + anosEsperados + " anos de existência ininterrupta")))
                 .andExpect(content().string(containsString(
-                        "Today, celebrating " + anosEsperados + " relentless years")));
+                        "Today, celebrating " + anosEsperados + " relentless years")))
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
+                .andExpect(content().string(not(containsString("assets/images/divisor-edicoes.png"))));
+    }
+
+    @Test
+    void deveRenderizarPrivacidadeComDivisorPadronizado() throws Exception {
+        mockMvc.perform(get("/privacidade"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<span class=\"tape-tag blood\">MANIFESTO DE INTEGRIDADE</span>")))
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
+                .andExpect(content().string(not(containsString("<div class=\"divider\">"))));
     }
 }

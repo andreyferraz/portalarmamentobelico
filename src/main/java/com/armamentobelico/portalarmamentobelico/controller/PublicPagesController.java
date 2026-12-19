@@ -56,6 +56,7 @@ public class PublicPagesController {
     @GetMapping("/arquivo")
     public String arquivo(Model model) {
         model.addAttribute("bodyClass", "page-arquivo");
+        model.addAttribute("anosDeAtividade", calcularAnosDeAtividade(LocalDate.now(ZONA_PORTAL)));
         model.addAttribute("catalogPageDataJson",
                 PublicJsonUtils.serializarCatalogoPorIdioma(edicaoService.listarCatalogoPublicoPorIdioma()));
         return "arquivo";

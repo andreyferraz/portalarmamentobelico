@@ -83,6 +83,7 @@ class AliadoControllerTests {
     void deveRenderizarEstadoVazioEApenasAliadosAtivosOrdenadosNaPaginaPublica() throws Exception {
         mockMvc.perform(get("/aliados"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<span class=\"tape-tag blood\">CONFRARIA SUBTERRÂNEA</span>")))
                 .andExpect(content().string(containsString("Nenhum aliado cadastrado no momento.")));
 
         AliadoFormDTO segundo = new AliadoFormDTO();
