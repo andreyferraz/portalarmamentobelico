@@ -228,7 +228,7 @@ class PublicCatalogControllerTests {
         mockMvc.perform(get("/historia"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(
-                        anosEsperados + " Anos de Resistência, Tinta e Morte no Underground")))
+                        "Décadas de resistência e culto às velhas tradições das mídias físicas")))
                 .andExpect(content().string(containsString(
                         "Hoje, em " + anoAtual + ", com " + anosEsperados + " anos de existência ininterrupta")))
                 .andExpect(content().string(containsString(
