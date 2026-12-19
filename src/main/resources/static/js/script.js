@@ -174,7 +174,7 @@
       edition_nav_next: 'Próxima Edição',
       band_search_tag: 'ARQUIVO DE ENTREVISTAS',
       band_search_title: 'Essa Banda Já Passou pelo Zine?',
-      band_search_sub: 'Pesquise apenas entre as hordas registradas nas listas de entrevistas das edições publicadas',
+      band_search_sub: 'Confira se a banda que tu gostaria de ler uma entrevista já foi entrevistada em alguma de nossas edições em algum momento',
       band_search_label: 'Nome da banda',
       band_search_placeholder: 'Ex: Diabolizer, Vulcão, Grave Miasma...',
       band_search_btn: 'Pesquisar'
@@ -338,7 +338,7 @@
       edition_nav_next: 'Next Issue',
       band_search_tag: 'INTERVIEW ARCHIVE',
       band_search_title: 'Has This Band Been Featured?',
-      band_search_sub: 'Search exclusively among hordes listed in the interview rosters of published issues',
+      band_search_sub: 'Check if the band you would like to read an interview with has ever been interviewed in any of our issues',
       band_search_label: 'Band name',
       band_search_placeholder: 'Ex: Diabolizer, Grave Miasma...',
       band_search_btn: 'Search'
