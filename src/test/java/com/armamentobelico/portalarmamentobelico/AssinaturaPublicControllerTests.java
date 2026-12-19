@@ -49,6 +49,20 @@ class AssinaturaPublicControllerTests {
     }
 
     @Test
+    void deveExibirCardDeAssinaturaComValoresPixECartaoETextosFormatados() throws Exception {
+        mockMvc.perform(get("/assinatura"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("R$ 20,00")))
+                .andExpect(content().string(containsString("no Pix")))
+                .andExpect(content().string(containsString("R$ 22,00")))
+                .andExpect(content().string(containsString("Cartão de crédito")))
+                .andExpect(content().string(containsString("<span><strong>12 meses</strong> de assinatura</span>")))
+                .andExpect(content().string(containsString(
+                        "<span><strong>4 edições</strong> no período — 1 edição a cada 3 meses de pagamento</span>")))
+                .andExpect(content().string(containsString("<span>Brindes inclusos</span>")));
+    }
+
+    @Test
     void deveServirScriptComLogicaDasEtapasDeAssinatura() throws Exception {
         mockMvc.perform(get("/js/script.js"))
                 .andExpect(status().isOk())
