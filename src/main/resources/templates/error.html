@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
+    th:replace="~{layout :: layout('Erro | Armamento Bélico Zine', ~{::content})}">
+
+<div th:fragment="content">
+    <main class="main-wrapper">
+        <div class="section-headline">
+            <span class="tape-tag blood" th:text="${status != null ? 'ERRO ' + status : 'ERRO'}">ERRO</span>
+            <h1 class="gothic-title" th:text="${errorTitle != null ? errorTitle : (status == 404 ? 'Página não encontrada' : (status == 403 ? 'Acesso negado' : 'Erro na requisição'))}">
+                Erro na requisição
+            </h1>
+            <p class="sub-title"
+                th:text="${errorMessage != null ? errorMessage : (status == 404 ? 'O endereço solicitado não existe ou foi removido.' : (status == 403 ? 'Você não tem permissão para acessar este recurso.' : 'Ocorreu um erro inesperado. Tente novamente mais tarde.'))}">
+                Ocorreu um erro inesperado. Tente novamente mais tarde.
+            </p>
+            <div class="divider">☠ <span class="inverted-cross">✝</span> ☠</div>
+        </div>
+
+        <div class="zine-box" style="max-width: 640px; margin: 0 auto; text-align: center;">
+            <p style="margin-bottom: 24px;">
+                Caso o problema persista, entre em contato pelo e-mail
+                <a href="mailto:armamento.belico.zine@gmail.com" class="text-blood">armamento.belico.zine@gmail.com</a>.
+            </p>
+            <a th:href="@{/}" class="btn-primary" style="display: inline-block;">
+                Voltar para o início
+            </a>
+        </div>
+    </main>
+</div>
+
+</html>
