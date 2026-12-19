@@ -34,7 +34,7 @@
       hero_cta_archive: 'Explorar Coleção Completa',
       hero_follow_us: 'Siga nas redes:',
       section_editions_title: 'Edições Disponíveis em Português',
-      section_editions_sub: 'Tiragens físicas limitadas em papel offset pesado • Envio para todo o Brasil',
+      section_editions_sub: 'Tiragens impressas limitadas • Envio para todo o Brasil',
       section_editions_all: 'Conferir todas as edições',
       youtube_title: 'Canal Oficial do Armamento Bélico no YouTube',
       youtube_desc: 'Entrevistas em vídeo, audições comentadas de demos raras, resenhas de materiais obscuros e cobertura dos porões do metal extremo.',
