@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.armamentobelico.portalarmamentobelico.dto.BuscaEntrevistaEdicaoDTO;
+import com.armamentobelico.portalarmamentobelico.dto.EdicaoCatalogoItemDTO;
 import com.armamentobelico.portalarmamentobelico.service.ConfiguracaoPortalService;
 import com.armamentobelico.portalarmamentobelico.service.EdicaoService;
 import com.armamentobelico.portalarmamentobelico.service.LogoHistoriaService;
@@ -74,10 +75,19 @@ public class PublicPagesController {
 
     @GetMapping("/arquivo")
     public String arquivo(Model model) {
+        var catalogoPorIdioma = edicaoService.listarCatalogoPublicoPorIdioma();
+        List<EdicaoCatalogoItemDTO> catalogoPt = catalogoPorIdioma.getOrDefault("pt", List.of());
+        EdicaoCatalogoItemDTO edicaoMaisRecentePt = catalogoPt.isEmpty() ? null : catalogoPt.get(0);
+        long totalEsgotadasPt = catalogoPt.stream()
+                .filter(item -> !item.inStock())
+                .count();
+
         model.addAttribute("bodyClass", "page-arquivo");
         model.addAttribute("anosDeAtividade", calcularAnosDeAtividade(LocalDate.now(ZONA_PORTAL)));
+        model.addAttribute("edicaoMaisRecentePt", edicaoMaisRecentePt);
+        model.addAttribute("totalEsgotadasPt", totalEsgotadasPt);
         model.addAttribute("catalogPageDataJson",
-                PublicJsonUtils.serializarCatalogoPorIdioma(edicaoService.listarCatalogoPublicoPorIdioma()));
+                PublicJsonUtils.serializarCatalogoPorIdioma(catalogoPorIdioma));
         return "arquivo";
     }
 

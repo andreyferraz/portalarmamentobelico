@@ -384,4 +384,98 @@ class PublicCatalogControllerTests {
         org.assertj.core.api.Assertions.assertThat(botao.attr("data-href-pt")).isEqualTo("#edicoes-disponiveis");
         org.assertj.core.api.Assertions.assertThat(botao.attr("data-href-en")).isEqualTo("#edicoes-disponiveis");
     }
+
+    @Test
+    void deveRenderizarCtaDeAssinaturaNoArquivoComCapaMaisRecenteEContagemPlural() throws Exception {
+        cadastrar(55, IdiomaEdicao.PT, "25.00", StatusEstoque.SOLDOUT, true);
+        cadastrar(56, IdiomaEdicao.PT, "25.00", StatusEstoque.SOLDOUT, true);
+        cadastrar(58, IdiomaEdicao.PT, "30.00", StatusEstoque.LOW, true);
+        cadastrar(59, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, false); // rascunho ignorado
+        cadastrar(60, IdiomaEdicao.EN, "12.00", StatusEstoque.SOLDOUT, true); // EN ignorada
+
+        String capaPt58 = edicaoRepository.findAll().stream()
+                .filter(e -> e.getIdioma() == IdiomaEdicao.PT && Integer.valueOf(58).equals(e.getNumeroEdicao()))
+                .findFirst()
+                .orElseThrow()
+                .getCapaPath();
+
+        String html = mockMvc.perform(get("/arquivo"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalEsgotadasPt", 2L))
+                .andExpect(model().attributeExists("edicaoMaisRecentePt"))
+                .andExpect(content().string(not(containsString("Procurando edições clássicas"))))
+                .andExpect(content().string(not(containsString("Consultar Acervo Raro via WhatsApp"))))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var doc = Jsoup.parse(html);
+        var main = doc.expectFirst("main");
+        org.assertj.core.api.Assertions.assertThat(main.html())
+                .doesNotContain("wa.me/5527981076157");
+        var cta = doc.expectFirst("#cta-assinatura-arquivo");
+        org.assertj.core.api.Assertions.assertThat(cta.text())
+                .contains("2 edições já esgotaram no arquivo")
+                .contains("ESGOTADO")
+                .contains("R$ 20,00")
+                .contains("Última lançada • Edição #58");
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst("a.archive-sub-btn").attr("href"))
+                .isEqualTo("/assinatura");
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-cover-img").attr("src"))
+                .isEqualTo("/uploads/" + capaPt58);
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-cover-img").attr("alt"))
+                .contains("#58");
+    }
+
+    @Test
+    void deveRenderizarCtaDeAssinaturaNoArquivoComContagemSingular() throws Exception {
+        cadastrar(55, IdiomaEdicao.PT, "25.00", StatusEstoque.SOLDOUT, true);
+        cadastrar(58, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, true);
+
+        String html = mockMvc.perform(get("/arquivo"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalEsgotadasPt", 1L))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var cta = Jsoup.parse(html).expectFirst("#cta-assinatura-arquivo");
+        org.assertj.core.api.Assertions.assertThat(cta.text())
+                .contains("1 edição já esgotou no arquivo")
+                .doesNotContain("1 edições");
+    }
+
+    @Test
+    void deveRenderizarCtaDeAssinaturaNoArquivoSemEsgotadas() throws Exception {
+        cadastrar(58, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, true);
+
+        String html = mockMvc.perform(get("/arquivo"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalEsgotadasPt", 0L))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var cta = Jsoup.parse(html).expectFirst("#cta-assinatura-arquivo");
+        org.assertj.core.api.Assertions.assertThat(cta.text())
+                .contains("Tiragens físicas limitadas — não espere esgotar")
+                .doesNotContain("0 edições");
+    }
+
+    @Test
+    void deveRenderizarCtaDeAssinaturaNoArquivoSemCapaQuandoBancoEstiverVazio() throws Exception {
+        String html = mockMvc.perform(get("/arquivo"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalEsgotadasPt", 0L))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var cta = Jsoup.parse(html).expectFirst("#cta-assinatura-arquivo");
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst("a.archive-sub-btn").attr("href"))
+                .isEqualTo("/assinatura");
+        org.assertj.core.api.Assertions.assertThat(cta.text())
+                .contains("Tiragens físicas limitadas — não espere esgotar");
+        org.assertj.core.api.Assertions.assertThat(cta.select(".archive-sub-visual")).isEmpty();
+    }
 }

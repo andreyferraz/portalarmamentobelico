@@ -31,21 +31,83 @@
         </div>
         <script type="application/json" id="catalog-page-data" th:if="${catalogPageDataJson != null}" th:utext="${catalogPageDataJson}"></script>
 
-        <!-- NOTA HISTÓRICA SOBRE EDIÇÕES ESGOTADAS -->
-        <div class="zine-box" style="margin-top: 50px; text-align: center;">
-            <h3 class="pirata-title" style="font-size: 1.6rem; color: #fff; margin-bottom: 8px;">
-                Procurando edições clássicas (#01 a #53)?
-            </h3>
-            <p style="font-size: 0.9rem; color: var(--color-paper-dim); max-width: 700px; margin: 0 auto 15px;">
-                Toda a primeira fase xerocada do Armamento Bélico encontra-se atualmente esgotada em suas tiragens
-                originais. Estamos preparando um tomo comemorativo impresso compilando os anos pioneiros (2008 - 2015).
-                Acompanhe nossos informativos para reservas.
-            </p>
-            <a href="https://wa.me/5527981076157?text=Ola!%20Tenho%20interesse%20nas%20edicoes%20raras%20do%20Arquivo%20do%20Armamento%20Belico."
-                target="_blank" rel="noopener" class="btn-brutal btn-outline-decay btn-sm">
-                Consultar Acervo Raro via WhatsApp
-            </a>
-        </div>
+        <!-- CTA BRUTALISTA: ASSINATURA DO FANZINE -->
+        <section class="archive-sub-cta" id="cta-assinatura-arquivo">
+            <div class="archive-sub-tape-wrap" aria-hidden="true">
+                <span class="tape-tag blood">PACTO DE ASSINATURA • TIRAGENS LIMITADAS</span>
+            </div>
+
+            <div class="archive-sub-grid">
+                <div class="archive-sub-copy">
+                    <p class="archive-sub-urgency">
+                        <span class="archive-sub-urgency-icon" aria-hidden="true">☠</span>
+                        <span th:if="${totalEsgotadasPt > 1}"
+                              th:text="${totalEsgotadasPt + ' edições já esgotaram no arquivo'}">
+                            54 edições já esgotaram no arquivo
+                        </span>
+                        <span th:if="${totalEsgotadasPt == 1}">
+                            1 edição já esgotou no arquivo
+                        </span>
+                        <span th:if="${totalEsgotadasPt == null or totalEsgotadasPt == 0}">
+                            Tiragens físicas limitadas — não espere esgotar
+                        </span>
+                    </p>
+
+                    <h2 class="pirata-title archive-sub-title">
+                        Não deixe a próxima edição virar
+                        <span class="archive-sub-title-stamp">ESGOTADO</span>
+                    </h2>
+
+                    <p class="archive-sub-lead">
+                        Quando a prensa para, a edição vira relíquia. Assine o Armamento Bélico Zine e garanta cada
+                        novo exemplar impresso direto na sua morada — antes que desapareça do arquivo.
+                    </p>
+
+                    <ul class="archive-sub-perks" role="list">
+                        <li><strong>4 edições / ano</strong><span>1 exemplar a cada 3 meses pagos</span></li>
+                        <li><strong>Plano de 12 meses</strong><span>Envio garantido pelos Correios</span></li>
+                        <li><strong>Brindes inclusos</strong><span>Variam conforme cada remessa</span></li>
+                    </ul>
+
+                    <div class="archive-sub-footer">
+                        <div class="archive-sub-price-box">
+                            <div class="archive-sub-price-line">
+                                <span class="archive-sub-price-amount">R$ 20,00</span>
+                                <span class="archive-sub-price-period">/ mês no Pix</span>
+                            </div>
+                            <p class="archive-sub-price-alt">
+                                ou R$ 22,00/mês no cartão de crédito • Edições em português (Brasil)
+                            </p>
+                        </div>
+
+                        <a th:href="@{/assinatura}" class="btn-brutal btn-blood archive-sub-btn">
+                            <span class="inverted-cross" aria-hidden="true">✝</span>
+                            <span>Garantir Próximas Edições</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="archive-sub-visual"
+                     th:if="${edicaoMaisRecentePt != null and edicaoMaisRecentePt.cover != null and !#strings.isEmpty(edicaoMaisRecentePt.cover)}">
+                    <div class="archive-sub-ghost-card" aria-hidden="true">
+                        <span>ESGOTADO</span>
+                    </div>
+                    <figure class="archive-sub-cover-stage">
+                        <span class="archive-sub-corner-stamp" aria-hidden="true">ESGOTADO</span>
+                        <img th:src="${edicaoMaisRecentePt.cover}"
+                             th:alt="${'Capa da edição #' + edicaoMaisRecentePt.editionNumber + ' do Armamento Bélico Zine'}"
+                             class="archive-sub-cover-img"
+                             loading="lazy"
+                             decoding="async">
+                        <figcaption class="archive-sub-cover-caption">
+                            <span th:text="${'Última lançada • Edição #' + edicaoMaisRecentePt.editionNumber}">
+                                Última lançada • Edição #58
+                            </span>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
 
     </main>
 

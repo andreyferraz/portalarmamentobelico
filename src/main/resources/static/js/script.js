@@ -879,11 +879,10 @@
       }
     });
 
-    const homeSubCta = document.getElementById('cta-assinatura');
-    if (homeSubCta) {
-      homeSubCta.hidden = STATE.lang !== 'pt';
-      homeSubCta.style.display = STATE.lang === 'pt' ? '' : 'none';
-    }
+    document.querySelectorAll('#cta-assinatura, #cta-assinatura-arquivo').forEach(cta => {
+      cta.hidden = STATE.lang !== 'pt';
+      cta.style.display = STATE.lang === 'pt' ? '' : 'none';
+    });
 
     // Se estiver na página de assinatura e mudar para EN, exibe container de aviso
     const subNotice = document.getElementById('sub-intl-notice');
