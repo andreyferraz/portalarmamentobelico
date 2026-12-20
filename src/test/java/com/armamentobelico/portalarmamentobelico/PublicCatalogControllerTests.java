@@ -431,6 +431,8 @@ class PublicCatalogControllerTests {
                 .doesNotContain("ESGOTADO");
         org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-visual").text())
                 .doesNotContain("ESGOTADO");
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-lead").text())
+                .isEqualTo("Não espere a próxima edição esgotar. Assine o Armamento Bélico Zine e garanta cada novo exemplar impresso direto no seu endereço, antes que desapareça do catálogo.");
     }
 
     @Test
