@@ -6103,24 +6103,10 @@ dialog::backdrop {
 .archive-sub-ghost-card {
   position: absolute;
   inset: 22px 24px 30px 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #1b1817 repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0 4px, transparent 4px 10px);
   border: 2px dashed #5d524c;
   transform: rotate(-8deg);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
-}
-
-.archive-sub-ghost-card span {
-  padding: 4px 10px;
-  color: rgba(230, 50, 50, 0.65);
-  border: 2px solid rgba(201, 24, 24, 0.65);
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  transform: rotate(-18deg);
 }
 
 .archive-sub-cover-stage {
@@ -6147,23 +6133,6 @@ dialog::backdrop {
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
   transform: translateX(-50%) rotate(-4deg);
-}
-
-.archive-sub-corner-stamp {
-  position: absolute;
-  top: 20px;
-  right: -12px;
-  z-index: 3;
-  padding: 3px 9px;
-  background: rgba(18, 4, 4, 0.92);
-  color: #ff5c5c;
-  border: 2px solid #d41e1e;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  box-shadow: 2px 3px 0 #000;
-  transform: rotate(12deg);
 }
 
 .archive-sub-cover-img {
@@ -6212,9 +6181,5 @@ dialog::backdrop {
   .archive-sub-btn {
     width: 100%;
     text-align: center;
-  }
-
-  .archive-sub-corner-stamp {
-    right: -4px;
   }
 }

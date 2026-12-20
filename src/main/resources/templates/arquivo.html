@@ -89,11 +89,8 @@
 
                 <div class="archive-sub-visual"
                      th:if="${edicaoMaisRecentePt != null and edicaoMaisRecentePt.cover != null and !#strings.isEmpty(edicaoMaisRecentePt.cover)}">
-                    <div class="archive-sub-ghost-card" aria-hidden="true">
-                        <span>ESGOTADO</span>
-                    </div>
+                    <div class="archive-sub-ghost-card" aria-hidden="true"></div>
                     <figure class="archive-sub-cover-stage">
-                        <span class="archive-sub-corner-stamp" aria-hidden="true">ESGOTADO</span>
                         <img th:src="${edicaoMaisRecentePt.cover}"
                              th:alt="${'Capa da edição #' + edicaoMaisRecentePt.editionNumber + ' do Armamento Bélico Zine'}"
                              class="archive-sub-cover-img"

@@ -425,6 +425,12 @@ class PublicCatalogControllerTests {
                 .isEqualTo("/uploads/" + capaPt58);
         org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-cover-img").attr("alt"))
                 .contains("#58");
+        org.assertj.core.api.Assertions.assertThat(cta.select(".archive-sub-corner-stamp"))
+                .isEmpty();
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-cover-stage").text())
+                .doesNotContain("ESGOTADO");
+        org.assertj.core.api.Assertions.assertThat(cta.expectFirst(".archive-sub-visual").text())
+                .doesNotContain("ESGOTADO");
     }
 
     @Test
