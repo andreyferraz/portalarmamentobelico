@@ -212,6 +212,32 @@ class PublicCatalogControllerTests {
     }
 
     @Test
+    void deveRenderizarImagemAcervoEmWebpAbaixoDoTextoNaHistoria() throws Exception {
+        String html = mockMvc.perform(get("/historia"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/assets/acervo-edicoes-historia.webp")))
+                .andExpect(content().string(containsString("class=\"history-archive-img\"")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var article = Jsoup.parse(html).expectFirst("article.history-text");
+        var img = article.expectFirst("img.history-archive-img");
+        org.assertj.core.api.Assertions.assertThat(img.attr("src")).isEqualTo("/assets/acervo-edicoes-historia.webp");
+        org.assertj.core.api.Assertions.assertThat(img.attr("alt")).isNotBlank();
+        org.assertj.core.api.Assertions.assertThat(img.attr("width")).isEqualTo("1200");
+        org.assertj.core.api.Assertions.assertThat(img.attr("height")).isEqualTo("666");
+
+        int posTextoFinal = html.indexOf("evoluindo até se tornar a força que é hoje");
+        int posImagem = html.indexOf("/assets/acervo-edicoes-historia.webp");
+        org.assertj.core.api.Assertions.assertThat(posTextoFinal).isPositive().isLessThan(posImagem);
+
+        mockMvc.perform(get("/assets/acervo-edicoes-historia.webp"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/webp"));
+    }
+
+    @Test
     void deveCalcularAnosDeAtividadeCompletosDesdeJunhoDe2008() {
         assertEquals(17, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2026, 5, 31)));
         assertEquals(18, PublicPagesController.calcularAnosDeAtividade(LocalDate.of(2026, 6, 1)));

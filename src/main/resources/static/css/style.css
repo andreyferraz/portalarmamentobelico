@@ -1625,6 +1625,14 @@ h1, h2, h3, h4, .gothic-title {
   color: #ffdddd;
 }
 
+.history-text .history-archive-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 28px;
+  border: 1px solid #333;
+}
+
 .history-side-artifacts {
   display: flex;
   flex-direction: column;
