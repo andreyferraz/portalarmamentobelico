@@ -114,7 +114,7 @@
                 <!-- Valor em Destaque + CTAs (Comprar e Assinar) + Resumo de Frete -->
                 <div class="edition-purchase-box">
                     <div class="edition-price-header">
-                        <div>
+                        <div th:if="${edicao.statusEstoque.inStock}">
                             <span class="edition-price-label" data-i18n="edition_price_label">Valor da Edição Impressa</span>
                             <div class="edition-price-value" id="edition-price-value" th:text="${edicao.precoFormatado}">R$ 30,00</div>
                         </div>
@@ -234,7 +234,8 @@
                 <div class="edition-interviews-block" th:if="${!#lists.isEmpty(entrevistas)}">
                     <h3 class="edition-subsection-title">
                         <i class="fa-solid fa-skull" aria-hidden="true"></i>
-                        <span data-i18n="edition_interviews_title">Hordas &amp; Artistas Entrevistados</span>
+                        <span data-i18n="edition_interviews_title"
+                            th:text="${isPt ? 'Entidades Entrevistadas' : 'Interviewed Entities'}">Entidades Entrevistadas</span>
                     </h3>
                     <ul class="edition-interviews-list" id="edition-interviews-list">
                         <li class="edition-interview-item" th:each="ent : ${entrevistas}">

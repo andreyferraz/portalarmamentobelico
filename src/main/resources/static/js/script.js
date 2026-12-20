@@ -162,7 +162,7 @@
       edition_copy_link: 'Copiar link',
       edition_desc_tag: 'CONTEÚDO DA EDIÇÃO',
       edition_desc_title: 'Descrição & Entrevistas',
-      edition_interviews_title: 'Hordas & Artistas Entrevistados',
+      edition_interviews_title: 'Entidades Entrevistadas',
       edition_interview_listen: 'Ouvir banda',
       edition_extras_title: 'Demais Conteúdos Presentes',
       edition_specs_tag: 'FICHA TÉCNICA',
@@ -328,7 +328,7 @@
       edition_copy_link: 'Copy link',
       edition_desc_tag: 'ISSUE CONTENTS',
       edition_desc_title: 'Description & Interviews',
-      edition_interviews_title: 'Interviewed Hordes & Artists',
+      edition_interviews_title: 'Interviewed Entities',
       edition_interview_listen: 'Listen to band',
       edition_extras_title: 'Additional Contents',
       edition_specs_tag: 'TECHNICAL SPECS',
@@ -935,7 +935,9 @@
     const safeTitle = escapeHtml(zine.title);
     const safeCover = escapeHtml(zine.cover);
     const safeDetailUrl = zine.detailUrl ? escapeHtml(zine.detailUrl) : '';
-    const formattedPrice = formatCurrency(zine.price, zine.currency);
+    const priceHtml = !isSoldOut
+      ? `<span class="product-price">${escapeHtml(formatCurrency(zine.price, zine.currency))}</span>`
+      : '';
 
     const coverHtml = safeDetailUrl
       ? `<a href="${safeDetailUrl}" class="product-cover-link" aria-label="${currentLang === 'pt' ? `Ver detalhes de ${safeTitle}` : `View details for ${safeTitle}`}">
@@ -974,8 +976,8 @@
           ${titleHtml}
           ${bandsHtml}
           ${detailsLinkHtml}
-          <div class="product-price-bar">
-            <span class="product-price">${escapeHtml(formattedPrice)}</span>
+          <div class="product-price-bar${isSoldOut ? ' is-soldout' : ''}">
+            ${priceHtml}
             ${buyBtn}
           </div>
         </div>

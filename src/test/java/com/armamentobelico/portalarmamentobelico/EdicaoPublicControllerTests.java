@@ -168,23 +168,75 @@ class EdicaoPublicControllerTests {
     @Test
     void deveExibirAvisoDeEsgotadaApenasQuandoStatusForSoldout() throws Exception {
         cadastrar(51, IdiomaEdicao.PT, "30.00", true, StatusEstoque.AVAILABLE);
+        cadastrar(51, IdiomaEdicao.EN, "12.00", true, StatusEstoque.AVAILABLE);
         cadastrar(52, IdiomaEdicao.PT, "30.00", true, StatusEstoque.LOW);
         cadastrar(53, IdiomaEdicao.PT, "30.00", true, StatusEstoque.SOLDOUT);
+        cadastrar(53, IdiomaEdicao.EN, "12.00", true, StatusEstoque.SOLDOUT);
 
         mockMvc.perform(get("/edicoes/pt/51"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"edition-price-value\"")))
+                .andExpect(content().string(containsString("data-i18n=\"edition_price_label\"")))
+                .andExpect(content().string(containsString("R$ 30,00")))
                 .andExpect(content().string(not(containsString("id=\"edition-soldout-alert\""))))
                 .andExpect(content().string(not(containsString("Esta edição física encontra-se esgotada"))));
 
+        mockMvc.perform(get("/edicoes/en/51"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"edition-price-value\"")))
+                .andExpect(content().string(containsString("data-i18n=\"edition_price_label\"")))
+                .andExpect(content().string(containsString("€ 12.00")))
+                .andExpect(content().string(not(containsString("id=\"edition-soldout-alert\""))));
+
         mockMvc.perform(get("/edicoes/pt/52"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"edition-price-value\"")))
+                .andExpect(content().string(containsString("data-i18n=\"edition_price_label\"")))
+                .andExpect(content().string(containsString("R$ 30,00")))
                 .andExpect(content().string(not(containsString("id=\"edition-soldout-alert\""))))
                 .andExpect(content().string(not(containsString("Esta edição física encontra-se esgotada"))));
 
         mockMvc.perform(get("/edicoes/pt/53"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("id=\"edition-price-value\""))))
+                .andExpect(content().string(not(containsString("data-i18n=\"edition_price_label\""))))
+                .andExpect(content().string(not(containsString("R$ 30,00"))))
+                .andExpect(content().string(containsString("id=\"edition-stock-inline\"")))
+                .andExpect(content().string(containsString("Tiragem esgotada")))
                 .andExpect(content().string(containsString("id=\"edition-soldout-alert\"")))
-                .andExpect(content().string(containsString("Esta edição física encontra-se esgotada")));
+                .andExpect(content().string(containsString("Esta edição física encontra-se esgotada")))
+                .andExpect(content().string(containsString("id=\"edition-btn-buy\"")))
+                .andExpect(content().string(containsString("id=\"edition-shipping-box\"")));
+
+        mockMvc.perform(get("/edicoes/en/53"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("id=\"edition-price-value\""))))
+                .andExpect(content().string(not(containsString("data-i18n=\"edition_price_label\""))))
+                .andExpect(content().string(not(containsString("€ 12.00"))))
+                .andExpect(content().string(containsString("id=\"edition-stock-inline\"")))
+                .andExpect(content().string(containsString("Print run sold out")))
+                .andExpect(content().string(containsString("id=\"edition-soldout-alert\"")))
+                .andExpect(content().string(containsString("id=\"edition-btn-buy\"")))
+                .andExpect(content().string(containsString("id=\"edition-shipping-box\"")));
+    }
+
+    @Test
+    void deveExibirTituloEntidadesEntrevistadasEmPtEEn() throws Exception {
+        cadastrar(62, IdiomaEdicao.PT, "30.00", true);
+        cadastrar(62, IdiomaEdicao.EN, "12.00", true);
+
+        mockMvc.perform(get("/edicoes/pt/62"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Entidades Entrevistadas")))
+                .andExpect(content().string(not(containsString("Hordas &amp; Artistas Entrevistados"))))
+                .andExpect(content().string(not(containsString("Hordas & Artistas Entrevistados"))));
+
+        mockMvc.perform(get("/edicoes/en/62"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Interviewed Entities")))
+                .andExpect(content().string(not(containsString("Hordas &amp; Artistas Entrevistados"))))
+                .andExpect(content().string(not(containsString("Interviewed Hordes &amp; Artists"))))
+                .andExpect(content().string(not(containsString("Interviewed Hordes & Artists"))));
     }
 
     @Test

@@ -486,4 +486,25 @@ class PublicCatalogControllerTests {
                 .contains("Tiragens físicas limitadas — não espere esgotar");
         org.assertj.core.api.Assertions.assertThat(cta.select(".archive-sub-visual")).isEmpty();
     }
+
+    @Test
+    void deveAtualizarTituloEntrevistasEOcultarPrecoEmCardsEsgotadosNoJsECss() throws Exception {
+        String js = java.nio.file.Files.readString(
+                Path.of("src/main/resources/static/js/script.js"), java.nio.charset.StandardCharsets.UTF_8);
+        String css = java.nio.file.Files.readString(
+                Path.of("src/main/resources/static/css/style.css"), java.nio.charset.StandardCharsets.UTF_8);
+
+        org.assertj.core.api.Assertions.assertThat(js)
+                .contains("edition_interviews_title: 'Entidades Entrevistadas'")
+                .contains("edition_interviews_title: 'Interviewed Entities'")
+                .doesNotContain("Hordas & Artistas Entrevistados")
+                .doesNotContain("Interviewed Hordes & Artists")
+                .contains("const priceHtml = !isSoldOut")
+                .contains("product-price-bar${isSoldOut ? ' is-soldout' : ''}")
+                .contains("${priceHtml}");
+
+        org.assertj.core.api.Assertions.assertThat(css)
+                .contains(".product-price-bar.is-soldout .btn-sold-out")
+                .contains("width: 100%;");
+    }
 }

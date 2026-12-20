@@ -2,6 +2,7 @@ package com.armamentobelico.portalarmamentobelico;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -241,5 +242,14 @@ class AdminEdicaoControllerTests {
                         .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"https://mortemsolis.bandcamp.com\"")));
+    }
+
+    @Test
+    void deveExibirSubtituloEntidadesEntrevistadasNoFormularioAdmin() throws Exception {
+        mockMvc.perform(get("/admin/edicoes/nova").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Entidades Entrevistadas")))
+                .andExpect(content().string(not(containsString("Hordas &amp; Artistas Entrevistados"))))
+                .andExpect(content().string(not(containsString("Hordas & Artistas Entrevistados"))));
     }
 }

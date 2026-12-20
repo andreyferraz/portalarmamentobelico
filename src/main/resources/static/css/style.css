@@ -1275,6 +1275,11 @@ h1, h2, h3, h4, .gothic-title {
   text-shadow: 1px 1px 0 #a30000;
 }
 
+.product-price-bar.is-soldout .btn-sold-out {
+  width: 100%;
+  text-align: center;
+}
+
 /* --- DESTAQUE YOUTUBE (HOME) --- */
 .youtube-spotlight {
   --color-paper: #e8ded9;
