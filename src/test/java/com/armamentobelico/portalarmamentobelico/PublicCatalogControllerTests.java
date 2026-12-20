@@ -220,19 +220,19 @@ class PublicCatalogControllerTests {
     }
 
     @Test
-    void deveExibirAnosDeAtividadeEAnoAtualDinamicosNaHistoria() throws Exception {
-        LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
-        int anosEsperados = Period.between(LocalDate.of(2008, 6, 1), hoje).getYears();
-        int anoAtual = hoje.getYear();
-
+    void deveExibirTextoOficialNaHistoria() throws Exception {
         mockMvc.perform(get("/historia"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(
                         "Décadas de resistência e culto às velhas tradições das mídias físicas")))
                 .andExpect(content().string(containsString(
-                        "Hoje, em " + anoAtual + ", com " + anosEsperados + " anos de existência ininterrupta")))
+                        "inicialmente batizado como Zine Death Metal")))
                 .andExpect(content().string(containsString(
-                        "Today, celebrating " + anosEsperados + " relentless years")))
+                        "o projeto começou a ganhar forma no isolamento da zona rural")))
+                .andExpect(content().string(containsString(
+                        "evoluindo até se tornar a força que é hoje")))
+                .andExpect(content().string(containsString(
+                        "initially baptized as Zine Death Metal")))
                 .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
                 .andExpect(content().string(not(containsString("assets/images/divisor-edicoes.png"))));
     }
