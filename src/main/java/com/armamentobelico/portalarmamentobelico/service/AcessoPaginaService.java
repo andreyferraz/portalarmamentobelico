@@ -10,15 +10,20 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.armamentobelico.portalarmamentobelico.dto.PainelAcessosDTO;
 import com.armamentobelico.portalarmamentobelico.dto.PainelAcessosDTO.ItemRankingAcessoDTO;
+import com.armamentobelico.portalarmamentobelico.dto.PainelAcessosDTO.ItemRankingEdicaoDTO;
+import com.armamentobelico.portalarmamentobelico.dto.PainelAcessosDTO.RankingEdicoesDTO;
+import com.armamentobelico.portalarmamentobelico.model.IdiomaEdicao;
 import com.armamentobelico.portalarmamentobelico.model.PaginaMonitorada;
 import com.armamentobelico.portalarmamentobelico.model.PeriodoAcesso;
 import com.armamentobelico.portalarmamentobelico.repository.AcessoPaginaRepository;
+import com.armamentobelico.portalarmamentobelico.repository.AcessoPaginaRepository.ContagemEdicaoBruta;
 
 @Service
 public class AcessoPaginaService {
@@ -71,6 +76,15 @@ public class AcessoPaginaService {
         Instant agora = Instant.now(clock);
         LocalDate hoje = LocalDate.now(clock.withZone(ZONA_PORTAL));
         acessoPaginaRepository.incrementarAcesso(hoje, pagina, agora);
+    }
+
+    public void registrarAcessoEdicao(int numeroEdicao, IdiomaEdicao idioma) {
+        if (numeroEdicao <= 0 || idioma == null) {
+            return;
+        }
+        Instant agora = Instant.now(clock);
+        LocalDate hoje = LocalDate.now(clock.withZone(ZONA_PORTAL));
+        acessoPaginaRepository.incrementarAcessoEdicao(hoje, numeroEdicao, idioma, agora);
     }
 
     public boolean ehUserAgentBot(String userAgent) {
@@ -128,6 +142,7 @@ public class AcessoPaginaService {
         }
 
         ItemRankingAcessoDTO paginaLider = (totalAcessos > 0L && !ranking.isEmpty()) ? ranking.get(0) : null;
+        RankingEdicoesDTO rankingEdicoes = montarRankingEdicoes(periodo);
 
         return new PainelAcessosDTO(
                 periodo,
@@ -136,7 +151,101 @@ public class AcessoPaginaService {
                 paginasComAcesso,
                 PaginaMonitorada.values().length,
                 paginaLider,
-                List.copyOf(ranking));
+                List.copyOf(ranking),
+                rankingEdicoes);
+    }
+
+    private RankingEdicoesDTO montarRankingEdicoes(PeriodoAcesso periodo) {
+        List<ContagemEdicaoBruta> contagens = consultarContagensEdicoesPorPeriodo(periodo);
+        long totalAcessos = 0L;
+        long maxAcessos = 0L;
+        for (ContagemEdicaoBruta item : contagens) {
+            totalAcessos += item.total();
+            if (item.total() > maxAcessos) {
+                maxAcessos = item.total();
+            }
+        }
+
+        List<ItemRankingEdicaoDTO> rankingCompleto = new ArrayList<>(contagens.size());
+        for (int i = 0; i < contagens.size(); i++) {
+            ContagemEdicaoBruta item = contagens.get(i);
+            double percentualTotal = totalAcessos > 0L ? (item.total() * 100.0) / totalAcessos : 0.0;
+            String percentualFormatado = String.format(LOCALE_PT_BR, "%.1f%%", percentualTotal);
+            String larguraBarraSvg = calcularLarguraBarraSvg(item.total(), maxAcessos);
+            String urlPublica = resolverUrlPublicaEdicao(item);
+
+            rankingCompleto.add(new ItemRankingEdicaoDTO(
+                    i + 1,
+                    item.numeroEdicao(),
+                    formatarRotuloEdicao(item),
+                    urlPublica,
+                    urlPublica != null,
+                    item.acessosPt(),
+                    item.acessosEn(),
+                    item.total(),
+                    percentualTotal,
+                    percentualFormatado,
+                    larguraBarraSvg));
+        }
+
+        int corte = Math.min(PainelAcessosDTO.LIMITE_TOP_EDICOES, rankingCompleto.size());
+        List<ItemRankingEdicaoDTO> topEdicoes = List.copyOf(rankingCompleto.subList(0, corte));
+        List<ItemRankingEdicaoDTO> demaisEdicoes = corte < rankingCompleto.size()
+                ? List.copyOf(rankingCompleto.subList(corte, rankingCompleto.size()))
+                : List.of();
+        ItemRankingEdicaoDTO edicaoLider = (totalAcessos > 0L && !rankingCompleto.isEmpty())
+                ? rankingCompleto.get(0)
+                : null;
+
+        return new RankingEdicoesDTO(
+                totalAcessos,
+                rankingCompleto.size(),
+                edicaoLider,
+                topEdicoes,
+                demaisEdicoes,
+                List.copyOf(rankingCompleto));
+    }
+
+    private List<ContagemEdicaoBruta> consultarContagensEdicoesPorPeriodo(PeriodoAcesso periodo) {
+        if (periodo.getDias() == null) {
+            return acessoPaginaRepository.somarAcessosEdicoesTotais();
+        }
+        LocalDate hoje = LocalDate.now(clock.withZone(ZONA_PORTAL));
+        LocalDate dataInicial = hoje.minusDays(periodo.getDias() - 1L);
+        return acessoPaginaRepository.somarAcessosEdicoesPorIntervalo(dataInicial, hoje);
+    }
+
+    private String formatarRotuloEdicao(ContagemEdicaoBruta item) {
+        String titulo = primeiroNaoVazio(item.tituloPt(), item.tituloEn());
+        String prefixo = "Edição #" + item.numeroEdicao();
+        if (titulo == null) {
+            return prefixo;
+        }
+        Pattern padraoNumero = Pattern.compile("#0*" + item.numeroEdicao() + "\\b");
+        if (padraoNumero.matcher(titulo).find()) {
+            return titulo;
+        }
+        return prefixo + " — " + titulo;
+    }
+
+    private String resolverUrlPublicaEdicao(ContagemEdicaoBruta item) {
+        if (item.publicadaPt()) {
+            return "/edicoes/pt/" + item.numeroEdicao();
+        }
+        if (item.publicadaEn()) {
+            return "/edicoes/en/" + item.numeroEdicao();
+        }
+        return null;
+    }
+
+    private String primeiroNaoVazio(String primeiro, String segundo) {
+        if (primeiro != null && !primeiro.isBlank()) {
+            return primeiro.trim();
+        }
+        if (segundo != null && !segundo.isBlank()) {
+            return segundo.trim();
+        }
+        return null;
     }
 
     private Map<String, Long> consultarContagensPorPeriodo(PeriodoAcesso periodo) {

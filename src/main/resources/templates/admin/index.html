@@ -363,6 +363,147 @@
           </div>
         </section>
 
+        <!-- Edições Mais Visitadas (Detalhamento de /edicoes/{idioma}/{numero}) -->
+        <section class="panel-card analytics-panel" id="acessos-edicoes-painel"
+          aria-labelledby="analytics-editions-heading"
+          th:if="${painelAcessos != null and painelAcessos.edicoes != null}">
+          <div class="panel-toolbar analytics-toolbar">
+            <div>
+              <h2 class="section-title" id="analytics-editions-heading">Edições Mais Visitadas</h2>
+              <span class="kpi-meta">
+                Detalhamento de /edicoes/{idioma}/{numero} • PT e EN agrupados por edição
+              </span>
+            </div>
+
+            <nav class="period-pills" aria-label="Período de visualização de acessos por edição">
+              <a th:each="p : ${painelAcessos.periodosDisponiveis}"
+                th:href="@{/admin(periodo=${p.codigo})} + '#acessos-edicoes-painel'"
+                class="period-pill"
+                th:classappend="${p == painelAcessos.periodoSelecionado} ? ' is-active' : ''"
+                th:attr="aria-current=${p == painelAcessos.periodoSelecionado} ? 'page' : null"
+                th:text="${p.rotulo}">Últimos 30 dias</a>
+            </nav>
+          </div>
+
+          <div class="access-summary-strip">
+            <div class="access-summary-item">
+              <span class="kpi-label">Visitas em edições</span>
+              <strong class="access-summary-value"
+                th:text="${#numbers.formatInteger(painelAcessos.edicoes.totalAcessos, 1, 'POINT')}">0</strong>
+              <span class="kpi-meta" th:text="${painelAcessos.periodoSelecionado.rotulo}">Últimos 30 dias</span>
+            </div>
+
+            <div class="access-summary-item">
+              <span class="kpi-label">Edição mais visitada</span>
+              <strong class="access-summary-value access-summary-value--text"
+                th:text="${painelAcessos.edicoes.edicaoLider != null ? painelAcessos.edicoes.edicaoLider.rotuloExibicao : 'Sem acessos ainda'}">
+                Sem acessos ainda
+              </strong>
+              <span class="kpi-meta"
+                th:text="${painelAcessos.edicoes.edicaoLider != null ? #numbers.formatInteger(painelAcessos.edicoes.edicaoLider.quantidade, 1, 'POINT') + ' acessos (' + painelAcessos.edicoes.edicaoLider.percentualFormatado + ' • PT: ' + #numbers.formatInteger(painelAcessos.edicoes.edicaoLider.acessosPt, 1, 'POINT') + ' / EN: ' + #numbers.formatInteger(painelAcessos.edicoes.edicaoLider.acessosEn, 1, 'POINT') + ')' : 'Aguardando visitas em edições no período'}">
+                Aguardando visitas em edições no período
+              </span>
+            </div>
+
+            <div class="access-summary-item">
+              <span class="kpi-label">Edições visitadas</span>
+              <strong class="access-summary-value"
+                th:text="${painelAcessos.edicoes.edicoesVisitadas}">0</strong>
+              <span class="kpi-meta">Edições distintas com pelo menos 1 acesso</span>
+            </div>
+          </div>
+
+          <div class="access-chart-body">
+            <p class="access-empty-state" th:if="${#lists.isEmpty(painelAcessos.edicoes.topEdicoes)}">
+              Nenhuma edição recebeu visitas no período selecionado. Novos acessos a <code>/edicoes/{idioma}/{numero}</code> aparecerão aqui automaticamente.
+            </p>
+
+            <ol class="access-chart-list access-chart-list--editions"
+              aria-label="Top 10 edições mais visitadas no período"
+              th:if="${!#lists.isEmpty(painelAcessos.edicoes.topEdicoes)}">
+              <li class="access-chart-row"
+                th:each="item : ${painelAcessos.edicoes.topEdicoes}"
+                th:classappend="${item.posicao == 1} ? ' is-leader' : ''">
+                <div class="access-row-info">
+                  <span class="access-row-rank" th:text="'#' + ${item.posicao}">#1</span>
+                  <div class="access-row-titles">
+                    <a class="access-row-label access-row-link"
+                      th:if="${item.urlPublica != null}"
+                      th:href="${item.urlPublica}"
+                      th:text="${item.rotuloExibicao}"
+                      target="_blank"
+                      rel="noopener noreferrer">Edição #1</a>
+                    <span class="access-row-label"
+                      th:if="${item.urlPublica == null}"
+                      th:text="${item.rotuloExibicao}">Edição #1</span>
+                    <code class="access-row-route"
+                      th:text="'PT: ' + ${#numbers.formatInteger(item.acessosPt, 1, 'POINT')} + ' • EN: ' + ${#numbers.formatInteger(item.acessosEn, 1, 'POINT')} + (${item.disponivelNoCatalogo} ? '' : ' • indisponível')">PT: 0 • EN: 0</code>
+                  </div>
+                </div>
+
+                <div class="access-row-bar-wrap">
+                  <svg class="access-chart-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="access-bar-track" x="0" y="0" width="100" height="10" rx="2"></rect>
+                    <rect class="access-bar-fill" x="0" y="0" th:attr="width=${item.larguraBarraSvg}" height="10" rx="2"></rect>
+                  </svg>
+                </div>
+
+                <div class="access-row-stats">
+                  <span class="access-row-count"
+                    th:text="${#numbers.formatInteger(item.quantidade, 1, 'POINT')}">0</span>
+                  <span class="access-row-pct" th:text="${item.percentualFormatado}">0,0%</span>
+                </div>
+              </li>
+            </ol>
+
+            <details class="access-expand-details"
+              th:if="${!#lists.isEmpty(painelAcessos.edicoes.demaisEdicoes)}">
+              <summary class="access-expand-summary">
+                <span class="access-expand-label-closed"
+                  th:text="'Ver todas as ' + ${painelAcessos.edicoes.edicoesVisitadas} + ' edições (+' + ${#lists.size(painelAcessos.edicoes.demaisEdicoes)} + ')'">Ver todas</span>
+                <span class="access-expand-label-open">Ocultar demais edições</span>
+              </summary>
+
+              <ol class="access-chart-list access-chart-list--editions access-chart-list--more"
+                start="11"
+                aria-label="Demais edições visitadas no período">
+                <li class="access-chart-row"
+                  th:each="item : ${painelAcessos.edicoes.demaisEdicoes}">
+                  <div class="access-row-info">
+                    <span class="access-row-rank" th:text="'#' + ${item.posicao}">#11</span>
+                    <div class="access-row-titles">
+                      <a class="access-row-label access-row-link"
+                        th:if="${item.urlPublica != null}"
+                        th:href="${item.urlPublica}"
+                        th:text="${item.rotuloExibicao}"
+                        target="_blank"
+                        rel="noopener noreferrer">Edição #11</a>
+                      <span class="access-row-label"
+                        th:if="${item.urlPublica == null}"
+                        th:text="${item.rotuloExibicao}">Edição #11</span>
+                      <code class="access-row-route"
+                        th:text="'PT: ' + ${#numbers.formatInteger(item.acessosPt, 1, 'POINT')} + ' • EN: ' + ${#numbers.formatInteger(item.acessosEn, 1, 'POINT')} + (${item.disponivelNoCatalogo} ? '' : ' • indisponível')">PT: 0 • EN: 0</code>
+                    </div>
+                  </div>
+
+                  <div class="access-row-bar-wrap">
+                    <svg class="access-chart-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                      <rect class="access-bar-track" x="0" y="0" width="100" height="10" rx="2"></rect>
+                      <rect class="access-bar-fill" x="0" y="0" th:attr="width=${item.larguraBarraSvg}" height="10" rx="2"></rect>
+                    </svg>
+                  </div>
+
+                  <div class="access-row-stats">
+                    <span class="access-row-count"
+                      th:text="${#numbers.formatInteger(item.quantidade, 1, 'POINT')}">0</span>
+                    <span class="access-row-pct" th:text="${item.percentualFormatado}">0,0%</span>
+                  </div>
+                </li>
+              </ol>
+            </details>
+          </div>
+        </section>
+
         <!-- Acesso rápido aos módulos -->
         <section aria-labelledby="modules-heading">
           <div class="section-header">

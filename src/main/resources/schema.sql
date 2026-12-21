@@ -205,6 +205,18 @@ CREATE TABLE IF NOT EXISTS acesso_pagina_diario (
 CREATE INDEX IF NOT EXISTS idx_acesso_pagina_chave
 	ON acesso_pagina_diario (pagina_chave, data_acesso);
 
+CREATE TABLE IF NOT EXISTS acesso_edicao_diario (
+	data_acesso TEXT NOT NULL,
+	numero_edicao INTEGER NOT NULL CHECK (numero_edicao > 0),
+	idioma TEXT NOT NULL CHECK (idioma IN ('PT', 'EN')),
+	quantidade INTEGER NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
+	atualizado_em TEXT NOT NULL,
+	PRIMARY KEY (data_acesso, numero_edicao, idioma)
+);
+
+CREATE INDEX IF NOT EXISTS idx_acesso_edicao_numero_data
+	ON acesso_edicao_diario (numero_edicao, data_acesso);
+
 CREATE TABLE IF NOT EXISTS configuracao_portal (
 	chave TEXT PRIMARY KEY,
 	valor TEXT,

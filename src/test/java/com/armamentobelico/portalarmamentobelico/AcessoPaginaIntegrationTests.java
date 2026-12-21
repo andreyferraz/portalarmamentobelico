@@ -65,6 +65,7 @@ class AcessoPaginaIntegrationTests {
 
     @BeforeEach
     void limparBanco() {
+        jdbcTemplate.update("DELETE FROM acesso_edicao_diario");
         jdbcTemplate.update("DELETE FROM acesso_pagina_diario");
         noticiaRepository.deleteAll();
         edicaoRepository.deleteAll();
@@ -182,6 +183,99 @@ class AcessoPaginaIntegrationTests {
         mockMvc.perform(get("/admin").param("periodo", "7d").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Últimos 7 dias")));
+    }
+
+    @Test
+    void deveContabilizarAcessosPorEdicaoPtEnSemDuplicarRedirectEIgnorandoRuido() throws Exception {
+        Instant agora = Instant.now();
+        salvarEdicao(1, IdiomaEdicao.PT, "Armamento Bélico #01", agora);
+        salvarEdicao(1, IdiomaEdicao.EN, "Armamento Bélico #01 [ENG]", agora);
+        salvarEdicao(2, IdiomaEdicao.PT, "Especial Culto", agora);
+
+        String chromeUa = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+
+        // Redirect /edicoes/1 -> /edicoes/pt/1 não deve duplicar
+        mockMvc.perform(get("/edicoes/1").header("User-Agent", chromeUa)).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/edicoes/pt/1").header("User-Agent", chromeUa)).andExpect(status().isOk());
+        mockMvc.perform(get("/edicoes/pt/1").header("User-Agent", chromeUa)).andExpect(status().isOk());
+        mockMvc.perform(get("/edicoes/en/1").header("User-Agent", chromeUa)).andExpect(status().isOk());
+        mockMvc.perform(get("/edicoes/pt/2").header("User-Agent", chromeUa)).andExpect(status().isOk());
+
+        // Ruídos ignorados
+        mockMvc.perform(get("/edicoes/pt/999").header("User-Agent", chromeUa)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/edicoes/pt/1").header("User-Agent", "Mozilla/5.0 (compatible; Googlebot/2.1)"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/edicoes/pt/1").header("User-Agent", chromeUa).header("Sec-Purpose", "prefetch"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/edicoes/pt/1").with(user("admin").roles("ADMIN")).header("User-Agent", chromeUa))
+                .andExpect(status().isOk());
+
+        PainelAcessosDTO painel = acessoPaginaService.consultarPainel("30d");
+        assertThat(quantidadeDe(painel, PaginaMonitorada.LEITURA_EDICOES)).isEqualTo(4L);
+        assertThat(painel.edicoes().totalAcessos()).isEqualTo(4L);
+        assertThat(painel.edicoes().edicoesVisitadas()).isEqualTo(2);
+
+        PainelAcessosDTO.ItemRankingEdicaoDTO ed1 = painel.edicoes().topEdicoes().get(0);
+        assertThat(ed1.numeroEdicao()).isEqualTo(1);
+        assertThat(ed1.acessosPt()).isEqualTo(2L);
+        assertThat(ed1.acessosEn()).isEqualTo(1L);
+        assertThat(ed1.quantidade()).isEqualTo(3L);
+        assertThat(ed1.percentualFormatado()).isEqualTo("75,0%");
+
+        PainelAcessosDTO.ItemRankingEdicaoDTO ed2 = painel.edicoes().topEdicoes().get(1);
+        assertThat(ed2.numeroEdicao()).isEqualTo(2);
+        assertThat(ed2.acessosPt()).isEqualTo(1L);
+        assertThat(ed2.acessosEn()).isZero();
+
+        mockMvc.perform(get("/admin").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Edições Mais Visitadas")))
+                .andExpect(content().string(containsString("id=\"acessos-edicoes-painel\"")))
+                .andExpect(content().string(containsString("Armamento Bélico #01")))
+                .andExpect(content().string(containsString("PT: 2 • EN: 1")))
+                .andExpect(content().string(containsString("href=\"/edicoes/pt/1\"")))
+                .andExpect(content().string(containsString("Edição #2 — Especial Culto")))
+                .andExpect(content().string(containsString("75,0%")));
+    }
+
+    @Test
+    void deveExibirExpansaoVerTodasQuandoHouverMaisDe10EdicoesVisitadas() throws Exception {
+        Instant agora = Instant.now();
+        String chromeUa = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+
+        for (int n = 1; n <= 12; n++) {
+            salvarEdicao(n, IdiomaEdicao.PT, "Tiragem #" + n, agora);
+            mockMvc.perform(get("/edicoes/pt/" + n).header("User-Agent", chromeUa))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get("/admin").param("periodo", "90d").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("access-expand-details")))
+                .andExpect(content().string(containsString("Ver todas as 12 edições (+2)")))
+                .andExpect(content().string(containsString("start=\"11\"")));
+    }
+
+    private void salvarEdicao(int numero, IdiomaEdicao idioma, String titulo, Instant agora) {
+        Edicao edicao = new Edicao();
+        edicao.setId(UUID.randomUUID());
+        edicao.setNumeroEdicao(numero);
+        edicao.setIdioma(idioma);
+        edicao.setTitulo(titulo);
+        edicao.setMesLancamento("Dezembro");
+        edicao.setAnoLancamento(2026);
+        edicao.setAnoRevista("Ano 18");
+        edicao.setPaginas(68);
+        edicao.setPreco(new BigDecimal("45.00"));
+        edicao.setMoeda(idioma == IdiomaEdicao.PT ? MoedaEdicao.BRL : MoedaEdicao.EUR);
+        edicao.setStatusEstoque(StatusEstoque.AVAILABLE);
+        edicao.setDescricao("Descrição.");
+        edicao.setCapaPath("capa-" + numero + "-" + idioma.getSlug() + ".webp");
+        edicao.setPublicado(true);
+        edicao.setCriadoEm(agora);
+        edicao.setAtualizadoEm(agora);
+        edicao.setNew(true);
+        edicaoRepository.save(edicao);
     }
 
     private long quantidadeDe(PainelAcessosDTO painel, PaginaMonitorada pagina) {

@@ -1,6 +1,7 @@
 package com.armamentobelico.portalarmamentobelico.config;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import jakarta.servlet.DispatcherType;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
+import com.armamentobelico.portalarmamentobelico.model.IdiomaEdicao;
 import com.armamentobelico.portalarmamentobelico.model.PaginaMonitorada;
 import com.armamentobelico.portalarmamentobelico.service.AcessoPaginaService;
 
@@ -69,6 +71,68 @@ public class RegistroAcessoInterceptor implements HandlerInterceptor {
             acessoPaginaService.registrarAcesso(pagina);
         } catch (RuntimeException erro) {
             log.warn("Falha ao registrar acesso da página {}: {}", pagina.getChave(), erro.getMessage());
+        }
+
+        if (pagina == PaginaMonitorada.LEITURA_EDICOES) {
+            registrarAcessoEdicaoSeAplicavel(request);
+        }
+    }
+
+    private record EdicaoAcessoAlvo(int numeroEdicao, IdiomaEdicao idioma) {}
+
+    private void registrarAcessoEdicaoSeAplicavel(HttpServletRequest request) {
+        Optional<EdicaoAcessoAlvo> alvoOpt = resolverEdicaoAlvo(request);
+        if (alvoOpt.isEmpty()) {
+            return;
+        }
+        EdicaoAcessoAlvo alvo = alvoOpt.get();
+        try {
+            acessoPaginaService.registrarAcessoEdicao(alvo.numeroEdicao(), alvo.idioma());
+        } catch (RuntimeException erro) {
+            log.warn("Falha ao registrar acesso da edição #{} ({}): {}",
+                    alvo.numeroEdicao(), alvo.idioma(), erro.getMessage());
+        }
+    }
+
+    private Optional<EdicaoAcessoAlvo> resolverEdicaoAlvo(HttpServletRequest request) {
+        String idiomaRaw = null;
+        String numeroRaw = null;
+
+        Object variaveisAttr = request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        if (variaveisAttr instanceof Map<?, ?> variaveis) {
+            Object idiomaVal = variaveis.get("idioma");
+            Object numeroVal = variaveis.get("numero");
+            if (idiomaVal != null && numeroVal != null) {
+                idiomaRaw = idiomaVal.toString();
+                numeroRaw = numeroVal.toString();
+            }
+        }
+
+        if (idiomaRaw == null || numeroRaw == null) {
+            String uri = normalizarUri(request);
+            if (!uri.startsWith("/edicoes/")) {
+                return Optional.empty();
+            }
+            String[] segmentos = uri.substring("/edicoes/".length()).split("/");
+            if (segmentos.length != 2) {
+                return Optional.empty();
+            }
+            idiomaRaw = segmentos[0];
+            numeroRaw = segmentos[1];
+        }
+
+        Optional<IdiomaEdicao> idiomaOpt = IdiomaEdicao.fromSlug(idiomaRaw);
+        if (idiomaOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            int numeroEdicao = Integer.parseInt(numeroRaw.trim());
+            if (numeroEdicao <= 0) {
+                return Optional.empty();
+            }
+            return Optional.of(new EdicaoAcessoAlvo(numeroEdicao, idiomaOpt.get()));
+        } catch (NumberFormatException ignorado) {
+            return Optional.empty();
         }
     }
 
