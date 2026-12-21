@@ -18,9 +18,8 @@ target/
 ### VS Code ###
 .vscode/
 
-### Properties (podem conter dados sensíveis) ###
-config/
-src/main/resources/application.properties
+### Properties locais (podem conter dados sensíveis) ###
+/config/
 src/main/resources/application-*.properties
 
 ### Banco local ###
