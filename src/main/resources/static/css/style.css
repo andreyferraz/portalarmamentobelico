@@ -770,7 +770,7 @@ h1, h2, h3, h4, .gothic-title {
   border-top: 3px solid var(--color-blood);
   border-bottom: 3px solid var(--color-blood);
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.95);
-  padding: clamp(64px, 7vw, 112px) 20px;
+  padding: clamp(40px, 4.5vw, 68px) 20px;
   margin-bottom: 0;
   position: relative;
   overflow: hidden;
@@ -789,13 +789,17 @@ h1, h2, h3, h4, .gothic-title {
   z-index: 2;
 }
 
-.hero-content h1 {
-  font-size: clamp(2.4rem, 3.5vw, 4rem);
-  margin-top: 18px;
-  margin-bottom: 15px;
-  color: #ffffff;
-  line-height: 1.1;
-  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 25px rgba(0, 0, 0, 0.95);
+.hero-content h1.hero-logo-title {
+  margin: 18px auto 16px;
+  line-height: 0;
+}
+
+.hero-logo-img {
+  display: block;
+  width: min(100%, 257px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px rgba(163, 0, 0, 0.55));
 }
 
 .hero-manifesto {
@@ -2928,7 +2932,7 @@ h1, h2, h3, h4, .gothic-title {
 
 @media (max-width: 1024px) {
   .hero-cult-banner {
-    padding: 45px 20px;
+    padding: 36px 20px;
   }
   .hero-cult-container {
     width: 100%;
@@ -2997,8 +3001,8 @@ h1, h2, h3, h4, .gothic-title {
     text-align: center;
     gap: 25px;
   }
-  .hero-content h1 {
-    font-size: 2.3rem;
+  .hero-logo-img {
+    width: min(100%, 210px);
   }
   .hero-actions {
     justify-content: center;

@@ -193,6 +193,18 @@ class StaticAssetsOptimizationTests {
         assertThat(headerLogo.attr("decoding")).isEqualTo("async");
         assertThat(headerLogo.attr("loading")).isNotEqualTo("lazy");
 
+        Element heroHeading = home.expectFirst(".hero-content h1.hero-logo-title");
+        assertThat(heroHeading.hasAttr("data-i18n")).isFalse();
+
+        Element heroLogo = heroHeading.expectFirst("img.hero-logo-img");
+        assertThat(heroLogo.attr("src")).isEqualTo("/assets/logo-armamento-belico.webp");
+        assertThat(heroLogo.attr("alt")).isEqualTo("Armamento Bélico Zine");
+        assertThat(heroLogo.attr("width")).isEqualTo("257");
+        assertThat(heroLogo.attr("height")).isEqualTo("225");
+        assertThat(heroLogo.attr("decoding")).isEqualTo("async");
+        assertThat(heroLogo.attr("fetchpriority")).isEqualTo("high");
+        assertThat(heroLogo.attr("loading")).isNotEqualTo("lazy");
+
         Element footerLogo = home.expectFirst(".footer-col-brand img");
         assertThat(footerLogo.attr("src")).isEqualTo("/assets/logo-armamento-belico.webp");
         assertThat(footerLogo.attr("width")).isEqualTo("257");
@@ -357,5 +369,16 @@ class StaticAssetsOptimizationTests {
                 | ((data[offset + 1] & 0xFF) << 8)
                 | ((data[offset + 2] & 0xFF) << 16)
                 | ((data[offset + 3] & 0xFF) << 24);
+    }
+
+    @Test
+    void deveConfigurarEstiloResponsivoDaLogoNoHero() throws IOException {
+        String css = Files.readString(STYLE_CSS, StandardCharsets.UTF_8);
+        assertThat(css)
+                .contains(".hero-content h1.hero-logo-title")
+                .contains(".hero-logo-img")
+                .contains("width: min(100%, 257px);")
+                .contains("width: min(100%, 210px);")
+                .contains("padding: clamp(40px, 4.5vw, 68px) 20px;");
     }
 }
