@@ -69,6 +69,12 @@
       archive_filter_all: 'Todas as Edições',
       archive_filter_stock: 'Apenas em Estoque',
       archive_filter_sold: 'Esgotados',
+      archive_filter_year_label: 'Filtrar por ano da revista',
+      archive_filter_year_all: 'Todos os Anos',
+      archive_pagination_nav: 'Paginação de edições',
+      archive_page_prev: '← Anterior',
+      archive_page_next: 'Próxima →',
+      archive_clear_filters: 'Limpar filtros',
       subscription_title: 'Assine o Armamento Bélico',
       subscription_sub: 'Consolide sua jornada pela literatura underground: torne-se assinante e veja o pacto infernal ser consumado.',
       subscription_warning: 'Ainda não disponível para este idioma. No momento, as assinaturas são possíveis apenas com as edições em português do Brasil.',
@@ -235,6 +241,12 @@
       archive_filter_all: 'All Issues',
       archive_filter_stock: 'In Stock Only',
       archive_filter_sold: 'Sold Out',
+      archive_filter_year_label: 'Filter by zine year',
+      archive_filter_year_all: 'All Years',
+      archive_pagination_nav: 'Issues pagination',
+      archive_page_prev: '← Previous',
+      archive_page_next: 'Next →',
+      archive_clear_filters: 'Clear filters',
       subscription_title: 'Armamento Bélico Subscriptions',
       subscription_sub: 'Subscriptions are currently available only for the Brazilian Portuguese editions.',
       subscription_warning: 'Not yet available for this language. Subscriptions are currently only available for editions in Brazilian Portuguese.',
@@ -534,6 +546,7 @@
 
     STATE.lang = lang;
     localStorage.setItem('ab_lang', lang);
+    ARCHIVE_STATE.page = 1;
     applyLanguage(lang);
     renderCart(); // Recalcula botões do carrinho
     renderProducts(); // Atualiza produtos da página conforme idioma
@@ -894,22 +907,304 @@
     }
   }
 
-  function applyActiveArchiveFilter() {
-    const activeBtn = document.querySelector('.archive-filters .filter-btn.active');
-    if (!activeBtn) return;
-    const filter = activeBtn.getAttribute('data-filter') || 'all';
-    document.querySelectorAll('.product-card').forEach(card => {
-      const stock = card.getAttribute('data-stock');
-      if (filter === 'all') {
-        card.style.display = '';
-      } else if (filter === 'instock' && stock === 'instock') {
-        card.style.display = '';
-      } else if (filter === 'soldout' && stock === 'soldout') {
-        card.style.display = '';
-      } else {
-        card.style.display = 'none';
+  const ARCHIVE_ITEMS_PER_PAGE = 12;
+  const ARCHIVE_ALLOWED_STOCK_FILTERS = new Set(['all', 'instock', 'soldout']);
+  const ARCHIVE_STATE = {
+    stock: 'all',
+    year: 'all',
+    page: 1
+  };
+
+  function parseMagazineYear(rawValue) {
+    if (rawValue === null || rawValue === undefined) return null;
+    const trimmed = String(rawValue).trim();
+    if (!trimmed) return null;
+    const match = trimmed.match(/\d+/);
+    if (match) {
+      const num = Number.parseInt(match[0], 10);
+      if (Number.isFinite(num) && num > 0) {
+        return { key: String(num), num, raw: trimmed };
+      }
+    }
+    return { key: `raw:${trimmed.toLowerCase()}`, num: null, raw: trimmed };
+  }
+
+  function formatMagazineYearLabel(entry, lang) {
+    if (!entry) return '';
+    if (typeof entry.num === 'number' && Number.isFinite(entry.num)) {
+      const padded = String(entry.num).padStart(2, '0');
+      return lang === 'en' ? `Year ${padded}` : `Ano ${padded}`;
+    }
+    return entry.raw || '';
+  }
+
+  function buildMagazineYearOptions(items, lang) {
+    const byKey = new Map();
+    (Array.isArray(items) ? items : []).forEach(item => {
+      const parsed = parseMagazineYear(item?.magazineYear);
+      if (parsed && !byKey.has(parsed.key)) {
+        byKey.set(parsed.key, parsed);
       }
     });
+
+    const locale = lang === 'en' ? 'en' : 'pt-BR';
+    return Array.from(byKey.values())
+      .sort((a, b) => {
+        const aIsNum = typeof a.num === 'number';
+        const bIsNum = typeof b.num === 'number';
+        if (aIsNum && bIsNum) return b.num - a.num;
+        if (aIsNum !== bIsNum) return aIsNum ? -1 : 1;
+        return a.raw.localeCompare(b.raw, locale);
+      })
+      .map(entry => ({
+        value: entry.key,
+        label: formatMagazineYearLabel(entry, lang),
+        num: entry.num
+      }));
+  }
+
+  function filterArchiveItems(items, stockFilter, yearKey) {
+    const safeStock = ARCHIVE_ALLOWED_STOCK_FILTERS.has(stockFilter) ? stockFilter : 'all';
+    const safeYear = yearKey && yearKey !== 'all' ? String(yearKey) : 'all';
+    return (Array.isArray(items) ? items : []).filter(item => {
+      const isSoldOut = !item.inStock || item.stockStatus === 'soldout';
+      if (safeStock === 'instock' && isSoldOut) return false;
+      if (safeStock === 'soldout' && !isSoldOut) return false;
+      if (safeYear !== 'all') {
+        const parsed = parseMagazineYear(item.magazineYear);
+        if (!parsed || parsed.key !== safeYear) return false;
+      }
+      return true;
+    });
+  }
+
+  function paginateArchiveItems(items, requestedPage, pageSize = ARCHIVE_ITEMS_PER_PAGE) {
+    const safeItems = Array.isArray(items) ? items : [];
+    const safePageSize = Number.isInteger(pageSize) && pageSize > 0 ? pageSize : ARCHIVE_ITEMS_PER_PAGE;
+    const totalItems = safeItems.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
+    const parsedPage = Number.parseInt(requestedPage, 10);
+    const currentPage = Number.isFinite(parsedPage) ? Math.min(Math.max(parsedPage, 1), totalPages) : 1;
+    if (totalItems === 0) {
+      return { items: [], totalItems: 0, totalPages: 1, currentPage: 1, startIndex: 0, endIndex: 0 };
+    }
+    const zeroStart = (currentPage - 1) * safePageSize;
+    const slice = safeItems.slice(zeroStart, zeroStart + safePageSize);
+    return {
+      items: slice,
+      totalItems,
+      totalPages,
+      currentPage,
+      startIndex: zeroStart + 1,
+      endIndex: zeroStart + slice.length
+    };
+  }
+
+  function buildPaginationPages(currentPage, totalPages) {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    if (currentPage <= 3) {
+      return [1, 2, 3, 4, 'ellipsis', totalPages];
+    }
+    if (currentPage >= totalPages - 2) {
+      return [1, 'ellipsis', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    }
+    return [1, 'ellipsis', currentPage - 1, currentPage, currentPage + 1, 'ellipsis', totalPages];
+  }
+
+  function parseArchiveQueryParams(search) {
+    const params = new URLSearchParams(search || '');
+    const rawStock = (params.get('estoque') || '').trim().toLowerCase();
+    const stock = ARCHIVE_ALLOWED_STOCK_FILTERS.has(rawStock) ? rawStock : 'all';
+    const rawYear = (params.get('ano') || '').trim();
+    const year = rawYear ? rawYear : 'all';
+    const rawPage = params.get('pagina');
+    const parsedPage = rawPage !== null ? Number.parseInt(rawPage, 10) : 1;
+    const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+    return { stock, year, page };
+  }
+
+  function buildArchiveQueryString(currentSearch, state) {
+    const params = new URLSearchParams(currentSearch || '');
+    const safeStock = ARCHIVE_ALLOWED_STOCK_FILTERS.has(state?.stock) ? state.stock : 'all';
+    const safeYear = state?.year && state.year !== 'all' ? String(state.year) : 'all';
+    const parsedPage = Number.parseInt(state?.page, 10);
+    const safePage = Number.isFinite(parsedPage) && parsedPage > 1 ? parsedPage : 1;
+
+    if (safeStock === 'all') params.delete('estoque');
+    else params.set('estoque', safeStock);
+
+    if (safeYear === 'all') params.delete('ano');
+    else params.set('ano', safeYear);
+
+    if (safePage <= 1) params.delete('pagina');
+    else params.set('pagina', String(safePage));
+
+    const qs = params.toString();
+    return qs ? `?${qs}` : '';
+  }
+
+  function syncArchiveUrl() {
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    const nextSearch = buildArchiveQueryString(window.location.search, ARCHIVE_STATE);
+    const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash || ''}`;
+    window.history.replaceState(null, '', nextUrl);
+  }
+
+  function syncArchiveControls(yearOptions, currentLang) {
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.pt;
+    document.querySelectorAll('.archive-filters .filter-btn').forEach(btn => {
+      const isActive = (btn.getAttribute('data-filter') || 'all') === ARCHIVE_STATE.stock;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    const yearSelect = document.getElementById('archive-year-filter');
+    if (!yearSelect) return;
+
+    const validValues = new Set(yearOptions.map(opt => opt.value));
+    if (ARCHIVE_STATE.year !== 'all' && !validValues.has(ARCHIVE_STATE.year)) {
+      ARCHIVE_STATE.year = 'all';
+      ARCHIVE_STATE.page = 1;
+    }
+
+    yearSelect.innerHTML = '';
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = 'all';
+    defaultOpt.textContent = t.archive_filter_year_all;
+    yearSelect.appendChild(defaultOpt);
+
+    yearOptions.forEach(opt => {
+      const optionEl = document.createElement('option');
+      optionEl.value = opt.value;
+      optionEl.textContent = opt.label;
+      yearSelect.appendChild(optionEl);
+    });
+
+    yearSelect.value = ARCHIVE_STATE.year;
+    yearSelect.classList.toggle('is-filtered', ARCHIVE_STATE.year !== 'all');
+  }
+
+  function renderArchivePagination(paginationEl, pageInfo, currentLang) {
+    if (!paginationEl) return;
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.pt;
+    if (pageInfo.totalItems === 0) {
+      paginationEl.hidden = true;
+      paginationEl.innerHTML = '';
+      return;
+    }
+
+    paginationEl.hidden = false;
+    paginationEl.setAttribute('aria-label', t.archive_pagination_nav);
+
+    const summaryText = pageInfo.totalPages > 1
+      ? (currentLang === 'pt'
+        ? `Exibindo ${pageInfo.startIndex}–${pageInfo.endIndex} de ${pageInfo.totalItems} edições`
+        : `Showing ${pageInfo.startIndex}–${pageInfo.endIndex} of ${pageInfo.totalItems} issues`)
+      : (currentLang === 'pt'
+        ? `Exibindo ${pageInfo.totalItems} ${pageInfo.totalItems === 1 ? 'edição' : 'edições'}`
+        : `Showing ${pageInfo.totalItems} ${pageInfo.totalItems === 1 ? 'issue' : 'issues'}`);
+
+    let controlsHtml = '';
+    if (pageInfo.totalPages > 1) {
+      const isFirst = pageInfo.currentPage <= 1;
+      const isLast = pageInfo.currentPage >= pageInfo.totalPages;
+      const pages = buildPaginationPages(pageInfo.currentPage, pageInfo.totalPages);
+
+      const pageButtonsHtml = pages.map(token => {
+        if (token === 'ellipsis') {
+          return '<span class="archive-page-ellipsis" aria-hidden="true">…</span>';
+        }
+        const isCurrent = token === pageInfo.currentPage;
+        const label = currentLang === 'pt' ? `Página ${token}` : `Page ${token}`;
+        return `<button type="button" class="archive-page-btn${isCurrent ? ' is-current' : ''}" data-archive-page="${token}" aria-label="${label}"${isCurrent ? ' aria-current="page"' : ''}>${token}</button>`;
+      }).join('');
+
+      controlsHtml = `
+        <div class="archive-pagination-controls">
+          <button type="button" class="archive-page-btn archive-page-nav" data-archive-page="${isFirst ? 1 : pageInfo.currentPage - 1}" aria-disabled="${isFirst ? 'true' : 'false'}">${escapeHtml(t.archive_page_prev)}</button>
+          ${pageButtonsHtml}
+          <button type="button" class="archive-page-btn archive-page-nav" data-archive-page="${isLast ? pageInfo.totalPages : pageInfo.currentPage + 1}" aria-disabled="${isLast ? 'true' : 'false'}">${escapeHtml(t.archive_page_next)}</button>
+        </div>
+      `;
+    }
+
+    paginationEl.innerHTML = `
+      <p class="archive-pagination-summary" role="status" aria-live="polite">${escapeHtml(summaryText)}</p>
+      ${controlsHtml}
+    `;
+  }
+
+  function scrollToArchiveFilters() {
+    const filtersEl = document.getElementById('archive-filters') || document.querySelector('.archive-filters');
+    if (!filtersEl || typeof filtersEl.scrollIntoView !== 'function') return;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    filtersEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function renderArchiveCatalog(options = {}) {
+    const productsContainer = document.getElementById('products-grid-container');
+    if (!productsContainer) return;
+
+    const currentLang = STATE.lang;
+    const catalogData = getCatalogData();
+    const listToRender = catalogData[currentLang] || [];
+    const paginationEl = document.getElementById('archive-pagination');
+    const yearOptions = buildMagazineYearOptions(listToRender, currentLang);
+
+    syncArchiveControls(yearOptions, currentLang);
+
+    if (listToRender.length === 0) {
+      const emptyTitle = currentLang === 'pt'
+        ? 'Nenhuma edição publicada em Português'
+        : 'No published English issues yet';
+      const emptyText = currentLang === 'pt'
+        ? 'Ainda não há edições impressas em Português cadastradas neste catálogo. Volte em breve ou confira a versão em Inglês.'
+        : 'There are no published international English print editions in the catalog yet. Check back soon or switch to Portuguese.';
+
+      productsContainer.innerHTML = `
+        <div class="catalog-empty-state" role="status">
+          <div class="catalog-empty-state-icon" aria-hidden="true">☠</div>
+          <h3 class="pirata-title">${escapeHtml(emptyTitle)}</h3>
+          <p>${escapeHtml(emptyText)}</p>
+        </div>
+      `;
+      renderArchivePagination(paginationEl, { totalItems: 0 }, currentLang);
+      if (options.syncUrl !== false) syncArchiveUrl();
+      return;
+    }
+
+    const filteredItems = filterArchiveItems(listToRender, ARCHIVE_STATE.stock, ARCHIVE_STATE.year);
+    const pageInfo = paginateArchiveItems(filteredItems, ARCHIVE_STATE.page, ARCHIVE_ITEMS_PER_PAGE);
+    ARCHIVE_STATE.page = pageInfo.currentPage;
+
+    if (pageInfo.totalItems === 0) {
+      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.pt;
+      const emptyTitle = currentLang === 'pt'
+        ? 'Nenhuma edição encontrada com esses filtros'
+        : 'No issues match these filters';
+      const emptyText = currentLang === 'pt'
+        ? 'Tente combinar outro status de estoque ou selecionar outro ano da revista.'
+        : 'Try another stock filter or choose a different zine year.';
+      productsContainer.innerHTML = `
+        <div class="catalog-empty-state" role="status">
+          <div class="catalog-empty-state-icon" aria-hidden="true">☠</div>
+          <h3 class="pirata-title">${escapeHtml(emptyTitle)}</h3>
+          <p>${escapeHtml(emptyText)}</p>
+          <button type="button" class="btn-brutal btn-outline-decay btn-sm" data-archive-reset-filters>${escapeHtml(t.archive_clear_filters)}</button>
+        </div>
+      `;
+      renderArchivePagination(paginationEl, pageInfo, currentLang);
+    } else {
+      productsContainer.innerHTML = pageInfo.items
+        .map(zine => renderProductCardHtml(zine, currentLang))
+        .join('');
+      renderArchivePagination(paginationEl, pageInfo, currentLang);
+    }
+
+    if (options.syncUrl !== false) syncArchiveUrl();
+    if (options.shouldScroll) scrollToArchiveFilters();
   }
 
   function renderProductCardHtml(zine, currentLang, options = {}) {
@@ -941,9 +1236,9 @@
 
     const coverHtml = safeDetailUrl
       ? `<a href="${safeDetailUrl}" class="product-cover-link" aria-label="${currentLang === 'pt' ? `Ver detalhes de ${safeTitle}` : `View details for ${safeTitle}`}">
-           <img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy">
+           <img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy" decoding="async">
          </a>`
-      : `<img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy">`;
+      : `<img src="${safeCover}" alt="${safeTitle}" class="xerox-img" loading="lazy" decoding="async">`;
 
     const titleHtml = safeDetailUrl
       ? `<h3 class="product-title pirata-title"><a href="${safeDetailUrl}">${safeTitle}</a></h3>`
@@ -990,25 +1285,24 @@
     const productsContainer = document.getElementById('products-grid-container');
     if (!productsContainer) return;
 
+    const isArchivePage = document.body.classList.contains('page-arquivo');
+    if (isArchivePage) {
+      renderArchiveCatalog({ syncUrl: true, shouldScroll: false });
+      return;
+    }
+
     const currentLang = STATE.lang;
     const catalogData = getCatalogData();
     const listToRender = catalogData[currentLang] || [];
-    const isArchivePage = document.body.classList.contains('page-arquivo');
 
     if (listToRender.length === 0) {
       const emptyTitle = currentLang === 'pt'
-        ? (isArchivePage ? 'Nenhuma edição publicada em Português' : 'Nenhuma edição disponível no momento')
-        : (isArchivePage ? 'No published English issues yet' : 'No English issues currently in stock');
+        ? 'Nenhuma edição disponível no momento'
+        : 'No English issues currently in stock';
       const emptyText = currentLang === 'pt'
-        ? (isArchivePage
-          ? 'Ainda não há edições impressas em Português cadastradas neste catálogo. Volte em breve ou confira a versão em Inglês.'
-          : 'Todas as edições em Português cadastradas estão esgotadas ou em preparo na gráfica. Explore o arquivo completo para consultar edições históricas.')
-        : (isArchivePage
-          ? 'There are no published international English print editions in the catalog yet. Check back soon or switch to Portuguese.'
-          : 'No English print editions are currently available in stock. Browse the archive or check back soon for upcoming press runs.');
-      const emptyAction = !isArchivePage
-        ? `<a href="/arquivo" class="btn-brutal btn-outline-decay btn-sm">${currentLang === 'pt' ? 'Explorar Arquivo Completo' : 'Explore Full Archive'}</a>`
-        : '';
+        ? 'Todas as edições em Português cadastradas estão esgotadas ou em preparo na gráfica. Explore o arquivo completo para consultar edições históricas.'
+        : 'No English print editions are currently available in stock. Browse the archive or check back soon for upcoming press runs.';
+      const emptyAction = `<a href="/arquivo" class="btn-brutal btn-outline-decay btn-sm">${currentLang === 'pt' ? 'Explorar Arquivo Completo' : 'Explore Full Archive'}</a>`;
 
       productsContainer.innerHTML = `
         <div class="catalog-empty-state" role="status">
@@ -1024,9 +1318,6 @@
     productsContainer.innerHTML = listToRender
       .map(zine => renderProductCardHtml(zine, currentLang))
       .join('');
-    if (isArchivePage) {
-      applyActiveArchiveFilter();
-    }
   }
 
   function renderBandInterviewSearchState() {
@@ -1854,33 +2145,59 @@
     }
   }
 
-  // --- FILTROS DA PÁGINA ARQUIVO ---
+  // --- FILTROS E PAGINAÇÃO DA PÁGINA ARQUIVO ---
   function setupArchiveFilters() {
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    if (!filterButtons.length) return;
+    if (!document.body.classList.contains('page-arquivo')) return;
 
+    const initial = parseArchiveQueryParams(window.location.search);
+    ARCHIVE_STATE.stock = initial.stock;
+    ARCHIVE_STATE.year = initial.year;
+    ARCHIVE_STATE.page = initial.page;
+
+    const filterButtons = document.querySelectorAll('.archive-filters .filter-btn');
     filterButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const filter = btn.getAttribute('data-filter');
-        const cards = document.querySelectorAll('.product-card');
-
-        cards.forEach(card => {
-          const stock = card.getAttribute('data-stock');
-          if (filter === 'all') {
-            card.style.display = '';
-          } else if (filter === 'instock' && stock === 'instock') {
-            card.style.display = '';
-          } else if (filter === 'soldout' && stock === 'soldout') {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
-        });
+        const nextStock = btn.getAttribute('data-filter') || 'all';
+        if (!ARCHIVE_ALLOWED_STOCK_FILTERS.has(nextStock)) return;
+        if (ARCHIVE_STATE.stock === nextStock && ARCHIVE_STATE.page === 1) return;
+        ARCHIVE_STATE.stock = nextStock;
+        ARCHIVE_STATE.page = 1;
+        renderArchiveCatalog({ syncUrl: true, shouldScroll: false });
       });
     });
+
+    const yearSelect = document.getElementById('archive-year-filter');
+    if (yearSelect) {
+      yearSelect.addEventListener('change', () => {
+        ARCHIVE_STATE.year = yearSelect.value || 'all';
+        ARCHIVE_STATE.page = 1;
+        renderArchiveCatalog({ syncUrl: true, shouldScroll: false });
+      });
+    }
+
+    const paginationEl = document.getElementById('archive-pagination');
+    if (paginationEl) {
+      paginationEl.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-archive-page]');
+        if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
+        const targetPage = Number.parseInt(btn.getAttribute('data-archive-page') || '', 10);
+        if (!Number.isFinite(targetPage) || targetPage < 1 || targetPage === ARCHIVE_STATE.page) return;
+        ARCHIVE_STATE.page = targetPage;
+        renderArchiveCatalog({ syncUrl: true, shouldScroll: true });
+      });
+    }
+
+    const productsContainer = document.getElementById('products-grid-container');
+    if (productsContainer) {
+      productsContainer.addEventListener('click', (event) => {
+        const resetBtn = event.target.closest('[data-archive-reset-filters]');
+        if (!resetBtn) return;
+        ARCHIVE_STATE.stock = 'all';
+        ARCHIVE_STATE.year = 'all';
+        ARCHIVE_STATE.page = 1;
+        renderArchiveCatalog({ syncUrl: true, shouldScroll: false });
+      });
+    }
   }
 
   function escapeHtml(str) {
@@ -3075,9 +3392,9 @@
     }
     applyLanguage(STATE.lang);
     updateCartCountBadge();
+    setupArchiveFilters();
     renderProducts();
     initBandInterviewSearch();
-    setupArchiveFilters();
     initEventsPage();
     initIndiquePage();
     initEditionDetailPage();
@@ -3209,7 +3526,18 @@
     openCartDrawer,
     closeCartDrawer,
     checkoutWhatsApp,
-    checkoutPayPal
+    checkoutPayPal,
+    _archiveHelpers: {
+      ITEMS_PER_PAGE: ARCHIVE_ITEMS_PER_PAGE,
+      parseMagazineYear,
+      formatMagazineYearLabel,
+      buildMagazineYearOptions,
+      filterArchiveItems,
+      paginateArchiveItems,
+      buildPaginationPages,
+      parseArchiveQueryParams,
+      buildArchiveQueryString
+    }
   };
 
   // Carrega ao término do parse do DOM

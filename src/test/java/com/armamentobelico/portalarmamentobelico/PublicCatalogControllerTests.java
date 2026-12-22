@@ -526,4 +526,104 @@ class PublicCatalogControllerTests {
                 "https://nascemosmortos.bandcamp.com/",
                 "https://wa.me/5527981076157");
     }
+
+    @Test
+    void deveExibirLinksCorretosDasRedesSociaisNoHero() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var links = Jsoup.parse(html).select(".hero-socials-links a.hero-social-link");
+        List<String> hrefs = links.stream().map(a -> a.attr("href")).toList();
+
+        org.assertj.core.api.Assertions.assertThat(hrefs).containsExactly(
+                "https://www.facebook.com/zinedeathmetal",
+                "https://www.instagram.com/revistadeathmetal/",
+                "https://www.youtube.com/@armamentobelicozine");
+    }
+
+    @Test
+    void deveRenderizarFiltroDeAnoEPaginacaoNoArquivoComMagazineYearNoJson() throws Exception {
+        EdicaoFormDTO pt18 = new EdicaoFormDTO();
+        pt18.setNumeroEdicao(58);
+        pt18.setIdioma(IdiomaEdicao.PT);
+        pt18.setTitulo("Armamento Bélico #58");
+        pt18.setSubtitulo("Subtítulo #58");
+        pt18.setMesLancamento("Agosto");
+        pt18.setAnoLancamento(2026);
+        pt18.setAnoRevista("Ano 18");
+        pt18.setPaginas(68);
+        pt18.setPreco(new BigDecimal("30.00"));
+        pt18.setStatusEstoque(StatusEstoque.AVAILABLE);
+        pt18.setDescricao("Descrição #58");
+        pt18.setPublicado(true);
+        pt18.setCapa(criarPng("capa-58.png"));
+        pt18.setEntrevistas(List.of(new EdicaoFormDTO.EntrevistaItem("Diabolizer", "Turquia", "Death Metal", null)));
+        edicaoService.criar(pt18);
+
+        EdicaoFormDTO pt01 = new EdicaoFormDTO();
+        pt01.setNumeroEdicao(1);
+        pt01.setIdioma(IdiomaEdicao.PT);
+        pt01.setTitulo("Armamento Bélico #1");
+        pt01.setSubtitulo("Subtítulo #1");
+        pt01.setMesLancamento("Junho");
+        pt01.setAnoLancamento(2008);
+        pt01.setAnoRevista("Ano 1 <script>");
+        pt01.setPaginas(24);
+        pt01.setPreco(new BigDecimal("15.00"));
+        pt01.setStatusEstoque(StatusEstoque.SOLDOUT);
+        pt01.setDescricao("Descrição #1");
+        pt01.setPublicado(true);
+        pt01.setCapa(criarPng("capa-1.png"));
+        edicaoService.criar(pt01);
+
+        EdicaoFormDTO en18 = new EdicaoFormDTO();
+        en18.setNumeroEdicao(58);
+        en18.setIdioma(IdiomaEdicao.EN);
+        en18.setTitulo("Armamento Bélico #58 [ENG]");
+        en18.setSubtitulo("Subtitle #58");
+        en18.setMesLancamento("August");
+        en18.setAnoLancamento(2026);
+        en18.setAnoRevista("Year 18");
+        en18.setPaginas(68);
+        en18.setPreco(new BigDecimal("12.00"));
+        en18.setStatusEstoque(StatusEstoque.AVAILABLE);
+        en18.setDescricao("Description #58");
+        en18.setPublicado(true);
+        en18.setCapa(criarPng("capa-58-en.png"));
+        edicaoService.criar(en18);
+
+        String html = mockMvc.perform(get("/arquivo"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var doc = Jsoup.parse(html);
+        var filters = doc.expectFirst(".archive-filters");
+        var filterButtons = filters.select("button.filter-btn");
+        org.assertj.core.api.Assertions.assertThat(filterButtons).hasSize(3);
+        org.assertj.core.api.Assertions.assertThat(filterButtons.get(0).attr("aria-pressed")).isEqualTo("true");
+        org.assertj.core.api.Assertions.assertThat(filterButtons.get(1).attr("aria-pressed")).isEqualTo("false");
+        org.assertj.core.api.Assertions.assertThat(filterButtons.get(2).attr("aria-pressed")).isEqualTo("false");
+        org.assertj.core.api.Assertions.assertThat(filterButtons.get(2).attr("data-filter")).isEqualTo("soldout");
+
+        var yearSelect = filters.expectFirst("select#archive-year-filter[name=ano]");
+        var yearLabel = filters.expectFirst("label[for=archive-year-filter]");
+        org.assertj.core.api.Assertions.assertThat(yearLabel.text()).isNotBlank();
+        org.assertj.core.api.Assertions.assertThat(yearSelect.selectFirst("option[value=all]")).isNotNull();
+
+        var paginationNav = doc.expectFirst("nav#archive-pagination");
+        org.assertj.core.api.Assertions.assertThat(paginationNav.hasAttr("aria-label")).isTrue();
+        org.assertj.core.api.Assertions.assertThat(paginationNav.hasAttr("hidden")).isTrue();
+
+        String rawJson = doc.expectFirst("script#catalog-page-data").data();
+        org.assertj.core.api.Assertions.assertThat(rawJson)
+                .contains("\"magazineYear\":\"Ano 18\"")
+                .contains("\"magazineYear\":\"Ano 1 \\u003cscript\\u003e\"")
+                .contains("\"magazineYear\":\"Year 18\"")
+                .doesNotContain("<script>");
+    }
 }

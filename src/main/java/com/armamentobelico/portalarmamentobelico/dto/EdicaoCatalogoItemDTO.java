@@ -14,6 +14,7 @@ public record EdicaoCatalogoItemDTO(
         String currency,
         String cover,
         String date,
+        String magazineYear,
         String bands,
         boolean inStock,
         String stockStatus,

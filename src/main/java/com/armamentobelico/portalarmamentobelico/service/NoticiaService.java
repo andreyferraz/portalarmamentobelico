@@ -502,6 +502,7 @@ public class NoticiaService {
                 e.getMoeda().getSimbolo(),
                 "/uploads/" + e.getCapaPath(),
                 date.trim(),
+                e.getAnoRevista(),
                 "",
                 e.getStatusEstoque().isInStock(),
                 e.getStatusEstoque().name().toLowerCase(Locale.ROOT),

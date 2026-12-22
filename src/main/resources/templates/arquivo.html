@@ -18,17 +18,27 @@
             <img th:src="@{/assets/divisor-edicoes.webp}" alt="" class="editions-divider" width="1400" height="324" decoding="async" aria-hidden="true">
         </div>
 
-        <!-- FILTROS DE ESTOQUE -->
-        <div class="archive-filters">
-            <button class="filter-btn active" data-filter="all" data-i18n="archive_filter_all">Todas as Edições</button>
-            <button class="filter-btn" data-filter="instock" data-i18n="archive_filter_stock">Apenas em Estoque</button>
-            <button class="filter-btn" data-filter="soldout" data-i18n="archive_filter_sold">Esgotados</button>
+        <!-- FILTROS DE ESTOQUE E ANO DA REVISTA -->
+        <div class="archive-filters" id="archive-filters">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true" data-i18n="archive_filter_all">Todas as Edições</button>
+            <button type="button" class="filter-btn" data-filter="instock" aria-pressed="false" data-i18n="archive_filter_stock">Apenas em Estoque</button>
+            <button type="button" class="filter-btn" data-filter="soldout" aria-pressed="false" data-i18n="archive_filter_sold">Esgotados</button>
+            <div class="archive-year-filter-wrap">
+                <label for="archive-year-filter" class="visually-hidden" data-i18n="archive_filter_year_label">Filtrar por ano da revista</label>
+                <select id="archive-year-filter" name="ano" class="archive-year-select">
+                    <option value="all" data-i18n="archive_filter_year_all">Todos os Anos</option>
+                </select>
+            </div>
         </div>
 
         <!-- GRID GERAL DE TODAS AS EDIÇÕES -->
         <div class="products-grid" id="products-grid-container">
-            <!-- Preenchido pelo script.js com todas as edições publicadas no idioma ativo -->
+            <!-- Preenchido pelo script.js com a página ativa das edições publicadas no idioma ativo -->
         </div>
+
+        <!-- PAGINAÇÃO CLIENT-SIDE DO ARQUIVO -->
+        <nav id="archive-pagination" class="archive-pagination" aria-label="Paginação de edições" hidden></nav>
+
         <script type="application/json" id="catalog-page-data" th:if="${catalogPageDataJson != null}" th:utext="${catalogPageDataJson}"></script>
 
         <!-- CTA BRUTALISTA: ASSINATURA DO FANZINE -->

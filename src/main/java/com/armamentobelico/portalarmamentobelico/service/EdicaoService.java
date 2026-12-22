@@ -802,6 +802,7 @@ public class EdicaoService {
                 edicao.getMoeda().getSimbolo(),
                 "/uploads/" + edicao.getCapaPath(),
                 date,
+                edicao.getAnoRevista(),
                 bands,
                 edicao.getStatusEstoque().isInStock(),
                 edicao.getStatusEstoque().name().toLowerCase(Locale.ROOT),

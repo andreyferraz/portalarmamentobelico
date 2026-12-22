@@ -1875,6 +1875,7 @@ h1, h2, h3, h4, .gothic-title {
   display: flex;
   gap: 12px;
   justify-content: center;
+  align-items: center;
   margin-bottom: 35px;
   flex-wrap: wrap;
 }
@@ -1885,15 +1886,193 @@ h1, h2, h3, h4, .gothic-title {
   color: var(--color-paper);
   font-family: var(--font-mono);
   font-size: 0.85rem;
+  min-height: 38px;
   padding: 6px 16px;
   cursor: pointer;
   text-transform: uppercase;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .filter-btn:hover, .filter-btn.active {
   background: var(--color-blood);
   border-color: var(--color-blood-glow);
   color: #fff;
+}
+
+.filter-btn:focus-visible,
+.archive-year-select:focus-visible,
+.archive-page-btn:focus-visible {
+  outline: 2px solid var(--color-blood-glow);
+  outline-offset: 2px;
+}
+
+.archive-year-filter-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.archive-year-select {
+  background-color: #111;
+  border: 1px solid #333;
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  min-height: 38px;
+  min-width: 175px;
+  padding: 6px 14px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.archive-year-select:hover,
+.archive-year-select.is-filtered {
+  border-color: var(--color-blood-glow);
+  color: #fff;
+}
+
+.archive-year-select.is-filtered {
+  background-color: var(--color-blood);
+}
+
+.archive-year-select option {
+  background-color: #111;
+  color: var(--color-paper);
+}
+
+@supports (appearance: base-select) {
+  .archive-year-select,
+  .archive-year-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .archive-year-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .archive-year-select::picker-icon {
+    color: var(--color-paper);
+  }
+
+  .archive-year-select.is-filtered::picker-icon {
+    color: #fff;
+  }
+
+  .archive-year-select::picker(select) {
+    background-color: #111;
+    border: 1px solid var(--color-blood);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    padding: 4px;
+    margin-top: 4px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.9);
+  }
+
+  .archive-year-select option {
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  .archive-year-select option:hover,
+  .archive-year-select option:focus-visible {
+    background-color: var(--color-blood);
+    color: #fff;
+  }
+
+  .archive-year-select option::checkmark {
+    color: var(--color-blood-glow);
+  }
+}
+
+.archive-pagination {
+  margin-top: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.archive-pagination[hidden] {
+  display: none;
+}
+
+.archive-pagination-summary {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-paper-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.archive-pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.archive-page-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 12px;
+  background: #111;
+  border: 1px solid #333;
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.archive-page-nav {
+  padding: 6px 16px;
+}
+
+.archive-page-btn:hover:not([aria-disabled="true"]):not([aria-current="page"]),
+.archive-page-btn[aria-current="page"] {
+  background: var(--color-blood);
+  border-color: var(--color-blood-glow);
+  color: #fff;
+}
+
+.archive-page-btn[aria-current="page"] {
+  font-weight: 700;
+}
+
+.archive-page-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.archive-page-ellipsis {
+  font-family: var(--font-mono);
+  color: var(--color-paper-dim);
+  padding: 0 4px;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  .filter-btn,
+  .archive-year-select,
+  .archive-page-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .archive-year-filter-wrap,
+  .archive-year-select {
+    width: 100%;
+    max-width: 320px;
+  }
 }
 
 /* --- PÁGINA NOTÍCIAS & NOTÍCIA INTERNA --- */

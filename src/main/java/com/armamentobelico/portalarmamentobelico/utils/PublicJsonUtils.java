@@ -103,6 +103,7 @@ public final class PublicJsonUtils {
             sb.append("\"currency\":").append(jsonString(item.currency())).append(',');
             sb.append("\"cover\":").append(jsonString(item.cover())).append(',');
             sb.append("\"date\":").append(jsonString(item.date())).append(',');
+            sb.append("\"magazineYear\":").append(jsonStringOrNull(item.magazineYear())).append(',');
             sb.append("\"bands\":").append(jsonString(item.bands())).append(',');
             sb.append("\"inStock\":").append(item.inStock()).append(',');
             sb.append("\"stockStatus\":").append(jsonString(item.stockStatus())).append(',');
