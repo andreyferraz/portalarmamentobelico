@@ -507,4 +507,23 @@ class PublicCatalogControllerTests {
                 .contains(".product-price-bar.is-soldout .btn-sold-out")
                 .contains("width: 100%;");
     }
+
+    @Test
+    void deveExibirLinksCorretosDasRedesSociaisNoRodape() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var links = Jsoup.parse(html).select("footer.site-footer .footer-socials a.social-link-btn");
+        List<String> hrefs = links.stream().map(a -> a.attr("href")).toList();
+
+        org.assertj.core.api.Assertions.assertThat(hrefs).containsExactly(
+                "https://www.youtube.com/@armamentobelicozine",
+                "https://www.instagram.com/revistadeathmetal/",
+                "https://www.facebook.com/zinedeathmetal",
+                "https://nascemosmortos.bandcamp.com/",
+                "https://wa.me/5527981076157");
+    }
 }
