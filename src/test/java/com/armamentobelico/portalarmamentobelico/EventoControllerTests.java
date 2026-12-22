@@ -181,7 +181,7 @@ class EventoControllerTests {
                 .andExpect(content().string(not(containsString("Evento Ainda Pendente"))))
                 .andExpect(content().string(not(containsString("(11) 91234-5678"))))
                 .andExpect(content().string(not(containsString("912345678"))))
-                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")));
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.webp")));
     }
 
     @Test

@@ -149,7 +149,7 @@ class PublicCatalogControllerTests {
                 .andExpect(content().string(containsString("class=\"page-arquivo\"")))
                 .andExpect(content().string(containsString("<span class=\"tape-tag blood\">CATÁLOGO HISTÓRICO GERAL</span>")))
                 .andExpect(content().string(containsString("O registro histórico de " + anosEsperados + " anos de publicações impressas")))
-                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.webp")))
                 .andExpect(content().string(containsString("id=\"catalog-page-data\"")))
                 .andExpect(content().string(containsString("/edicoes/pt/58")))
                 .andExpect(content().string(containsString("/edicoes/pt/55")))
@@ -259,7 +259,7 @@ class PublicCatalogControllerTests {
                         "evoluindo até se tornar a força que é hoje")))
                 .andExpect(content().string(containsString(
                         "initially baptized as Zine Death Metal")))
-                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.webp")))
                 .andExpect(content().string(not(containsString("assets/images/divisor-edicoes.png"))));
     }
 
@@ -268,7 +268,7 @@ class PublicCatalogControllerTests {
         mockMvc.perform(get("/privacidade"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<span class=\"tape-tag blood\">MANIFESTO DE INTEGRIDADE</span>")))
-                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")))
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.webp")))
                 .andExpect(content().string(not(containsString("<div class=\"divider\">"))));
     }
 

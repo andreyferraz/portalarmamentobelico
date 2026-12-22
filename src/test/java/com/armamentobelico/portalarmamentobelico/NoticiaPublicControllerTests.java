@@ -117,7 +117,7 @@ class NoticiaPublicControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"page-noticias\"")))
                 .andExpect(content().string(containsString("Nenhuma notícia encontrada")))
-                .andExpect(content().string(containsString("/assets/divisor-edicoes.png")));
+                .andExpect(content().string(containsString("/assets/divisor-edicoes.webp")));
     }
 
     @Test

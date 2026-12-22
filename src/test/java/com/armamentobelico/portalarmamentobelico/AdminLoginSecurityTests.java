@@ -253,10 +253,15 @@ class AdminLoginSecurityTests {
                     .andExpect(status().isOk());
         }
 
-        MvcResult assetResult = mockMvc.perform(get("/assets/logo-armamento-belico.png"))
+        MvcResult assetResult = mockMvc.perform(get("/assets/logo-armamento-belico.webp"))
                 .andExpect(status().isOk())
                 .andReturn();
         assertThat(assetResult.getRequest().getSession(false)).isNull();
+
+        MvcResult faviconResult = mockMvc.perform(get("/assets/favicon.png"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(faviconResult.getRequest().getSession(false)).isNull();
     }
 
     @Test
