@@ -185,7 +185,11 @@
       band_search_sub: 'Confira se a banda que tu gostaria de ler uma entrevista já foi entrevistada em alguma de nossas edições em algum momento',
       band_search_label: 'Nome da banda',
       band_search_placeholder: 'Ex: Diabolizer, Vulcão, Grave Miasma...',
-      band_search_btn: 'Pesquisar'
+      band_search_btn: 'Pesquisar',
+      entry_gate_question: 'Antes de continuarmos, você é cristão, judeu ou muçulmano?',
+      entry_gate_yes: 'SIM',
+      entry_gate_no: 'NÃO',
+      entry_gate_denied: 'Lamento, mas este conteúdo não foi feito para você!'
     },
 
     en: {
@@ -357,7 +361,11 @@
       band_search_sub: 'Check if the band you would like to read an interview with has ever been interviewed in any of our issues',
       band_search_label: 'Band name',
       band_search_placeholder: 'Ex: Diabolizer, Grave Miasma...',
-      band_search_btn: 'Search'
+      band_search_btn: 'Search',
+      entry_gate_question: 'Before we continue, are you Christian, Jewish, or Muslim?',
+      entry_gate_yes: 'YES',
+      entry_gate_no: 'NO',
+      entry_gate_denied: 'Sorry, but this content was not made for you!'
     }
   };
 
@@ -471,13 +479,21 @@
     initialCart = [];
   }
 
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (_err) {
+      return null;
+    }
+  }
+
   const STATE = {
-    lang: localStorage.getItem('ab_lang') || 'pt',
+    lang: safeStorageGet('ab_lang') || 'pt',
     cart: initialCart,
     checkoutAddress: savedAddress,
-    isReturningCustomer: localStorage.getItem('ab_returning_customer') === 'true',
-    paymentMethod: localStorage.getItem('ab_payment_method') === 'card' ? 'card' : 'pix',
-    pendingOrderConfirmation: localStorage.getItem('ab_pending_order_confirmation') === 'true',
+    isReturningCustomer: safeStorageGet('ab_returning_customer') === 'true',
+    paymentMethod: safeStorageGet('ab_payment_method') === 'card' ? 'card' : 'pix',
+    pendingOrderConfirmation: safeStorageGet('ab_pending_order_confirmation') === 'true',
     showOrderThankYou: false,
     whatsappNumber: DEFAULT_STORE_CONFIG.whatsappNumber,
     paypalBusinessEmail: DEFAULT_STORE_CONFIG.paypal.email
@@ -3322,9 +3338,164 @@
     syncSteps(false);
   }
 
+  // --- TELA DE ENTRADA (ENTRY GATE - PRIMEIRO ACESSO PÚBLICO) ---
+  const ENTRY_GATE_STORAGE_KEY = 'ab_entry_gate_passed';
+
+  function hasAdminLoginBypass(search) {
+    const params = new URLSearchParams(search || '');
+    return params.has('login') || params.has('loginError');
+  }
+
+  function readEntryGatePassed(storage) {
+    try {
+      return Boolean(storage && storage.getItem(ENTRY_GATE_STORAGE_KEY) === 'true');
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function markEntryGatePassed(storage) {
+    try {
+      if (storage) {
+        storage.setItem(ENTRY_GATE_STORAGE_KEY, 'true');
+      }
+    } catch (_err) {
+      // Ignora erro de armazenamento bloqueado/privado sem impedir a navegação
+    }
+  }
+
+  function shouldShowEntryGate({ isPassed, search }) {
+    return !isPassed && !hasAdminLoginBypass(search);
+  }
+
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS || typeof window.CSS.supports !== 'function'
+      || !window.CSS.supports('transition-behavior', 'allow-discrete')
+      || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS && typeof window.CSS.supports === 'function'
+      && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  function closeEntryGateDialog(dialog) {
+    if (!dialog) return;
+    if (supportsTopLayerExit()) {
+      dialog.close();
+      return;
+    }
+    dialog.setAttribute('data-closing', '');
+    const animations = typeof dialog.getAnimations === 'function'
+      ? dialog.getAnimations({ subtree: true })
+      : [];
+    if (animations.length === 0) {
+      dialog.removeAttribute('data-closing');
+      dialog.close();
+      return;
+    }
+    Promise.race([
+      Promise.allSettled(animations.map((anim) => anim.finished)),
+      new Promise((resolve) => window.setTimeout(resolve, 1000))
+    ]).then(() => {
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+      dialog.close();
+    });
+  }
+
+  function initEntryGate(initialSearch) {
+    const root = document.documentElement;
+    const clearPending = () => {
+      if (root && root.classList) {
+        root.classList.remove('entry-gate-pending');
+      }
+    };
+
+    const dialog = document.getElementById('entry-gate-dialog');
+    if (!dialog) {
+      clearPending();
+      return;
+    }
+
+    const adminDialog = document.getElementById('admin-login-dialog');
+    const isAdminDialogOpen = Boolean(adminDialog && adminDialog.open);
+    const shouldShow = !isAdminDialogOpen && shouldShowEntryGate({
+      isPassed: readEntryGatePassed(window.localStorage),
+      search: initialSearch
+    });
+
+    if (!shouldShow) {
+      clearPending();
+      return;
+    }
+
+    const questionEl = document.getElementById('entry-gate-question');
+    const actionsEl = document.getElementById('entry-gate-actions');
+    const yesBtn = document.getElementById('entry-gate-yes-btn');
+    const noBtn = document.getElementById('entry-gate-no-btn');
+    const deniedEl = document.getElementById('entry-gate-denied');
+
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+    });
+
+    if (yesBtn) {
+      yesBtn.addEventListener('click', () => {
+        if (deniedEl) {
+          deniedEl.hidden = false;
+          dialog.setAttribute('aria-labelledby', 'entry-gate-denied');
+          if (typeof deniedEl.focus === 'function') {
+            deniedEl.focus();
+          }
+        }
+        if (questionEl) questionEl.hidden = true;
+        yesBtn.disabled = true;
+        if (noBtn) noBtn.disabled = true;
+        if (actionsEl) {
+          actionsEl.hidden = true;
+          if (typeof actionsEl.remove === 'function') {
+            actionsEl.remove();
+          }
+        }
+      });
+    }
+
+    if (noBtn) {
+      noBtn.addEventListener('click', () => {
+        if (yesBtn) yesBtn.disabled = true;
+        noBtn.disabled = true;
+        markEntryGatePassed(window.localStorage);
+        closeEntryGateDialog(dialog);
+      });
+    }
+
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    }
+    clearPending();
+  }
+
   // --- INICIALIZAÇÃO GERAL ---
   function init() {
     // 0. Carregar configurações da loja (#store-config-data) e marcar aba ativa
+    const initialSearch = window.location.search;
     STORE_CONFIG = loadStoreConfig();
     STATE.whatsappNumber = STORE_CONFIG.whatsappNumber;
     STATE.paypalBusinessEmail = STORE_CONFIG.paypal.email;
@@ -3391,6 +3562,7 @@
       localStorage.setItem('ab_lang', STATE.lang);
     }
     applyLanguage(STATE.lang);
+    initEntryGate(initialSearch);
     updateCartCountBadge();
     setupArchiveFilters();
     renderProducts();
@@ -3527,6 +3699,13 @@
     closeCartDrawer,
     checkoutWhatsApp,
     checkoutPayPal,
+    _entryGateHelpers: {
+      ENTRY_GATE_STORAGE_KEY,
+      hasAdminLoginBypass,
+      readEntryGatePassed,
+      markEntryGatePassed,
+      shouldShowEntryGate
+    },
     _archiveHelpers: {
       ITEMS_PER_PAGE: ARCHIVE_ITEMS_PER_PAGE,
       parseMagazineYear,

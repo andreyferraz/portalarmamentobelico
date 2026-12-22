@@ -10,6 +10,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <link rel="icon" th:href="@{/assets/favicon.png}" type="image/png">
+  <script sec:authorize="!isAuthenticated()">
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has('login') || params.has('loginError')) return;
+        if (window.localStorage.getItem('ab_entry_gate_passed') === 'true') return;
+        document.documentElement.classList.add('entry-gate-pending');
+      } catch (e) {
+        document.documentElement.classList.add('entry-gate-pending');
+      }
+    })();
+  </script>
 </head>
 
 <body th:class="${bodyClass != null ? bodyClass : 'page-home'}">
@@ -272,6 +284,19 @@
           <span id="paypal-confirm-proceed-label">Proceed to PayPal</span>
         </button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- TELA DE ENTRADA (PRIMEIRO ACESSO PÚBLICO) -->
+  <dialog sec:authorize="!isAuthenticated()" id="entry-gate-dialog" class="entry-gate-dialog" closedby="none" aria-labelledby="entry-gate-question">
+    <div class="entry-gate-inner">
+      <img th:src="@{/assets/baphomet-gate.webp}" alt="" class="entry-gate-artwork" width="415" height="553" loading="lazy" decoding="async">
+      <h1 id="entry-gate-question" class="entry-gate-question pirata-title" data-i18n="entry_gate_question">Antes de continuarmos, você é cristão, judeu ou muçulmano?</h1>
+      <div id="entry-gate-actions" class="entry-gate-actions">
+        <button type="button" id="entry-gate-yes-btn" class="entry-gate-btn entry-gate-btn--yes" data-entry-gate-choice="yes" data-i18n="entry_gate_yes">SIM</button>
+        <button type="button" id="entry-gate-no-btn" class="entry-gate-btn entry-gate-btn--no" data-entry-gate-choice="no" data-i18n="entry_gate_no" autofocus>NÃO</button>
+      </div>
+      <p id="entry-gate-denied" class="entry-gate-denied" role="alert" tabindex="-1" data-i18n="entry_gate_denied" hidden>Lamento, mas este conteúdo não foi feito para você!</p>
     </div>
   </dialog>
 

@@ -228,7 +228,9 @@ class AdminLoginSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Inferno Aberto")))
                 .andExpect(content().string(containsString("href=\"/admin\"")))
-                .andExpect(content().string(not(containsString("id=\"admin-login-dialog\""))));
+                .andExpect(content().string(not(containsString("id=\"admin-login-dialog\""))))
+                .andExpect(content().string(not(containsString("id=\"entry-gate-dialog\""))))
+                .andExpect(content().string(not(containsString("entry-gate-pending"))));
     }
 
     @Test

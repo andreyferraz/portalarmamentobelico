@@ -626,4 +626,52 @@ class PublicCatalogControllerTests {
                 .contains("\"magazineYear\":\"Year 18\"")
                 .doesNotContain("<script>");
     }
+
+    @Test
+    void deveRenderizarTelaDeEntradaParaVisitantesAnonimosEmPaginasPublicas() throws Exception {
+        for (String route : List.of("/", "/arquivo")) {
+            String html = mockMvc.perform(get(route))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            var doc = Jsoup.parse(html);
+            var headScripts = doc.head().select("script");
+            org.assertj.core.api.Assertions.assertThat(headScripts.stream().map(s -> s.data()))
+                    .anyMatch(data -> data.contains("ab_entry_gate_passed") && data.contains("entry-gate-pending"));
+
+            var dialog = doc.expectFirst("dialog#entry-gate-dialog");
+            org.assertj.core.api.Assertions.assertThat(dialog.attr("closedby")).isEqualTo("none");
+            org.assertj.core.api.Assertions.assertThat(dialog.attr("aria-labelledby")).isEqualTo("entry-gate-question");
+            org.assertj.core.api.Assertions.assertThat(dialog.hasAttr("role")).isFalse();
+            org.assertj.core.api.Assertions.assertThat(dialog.hasAttr("aria-modal")).isFalse();
+
+            var artwork = dialog.expectFirst("img.entry-gate-artwork");
+            org.assertj.core.api.Assertions.assertThat(artwork.attr("src")).isEqualTo("/assets/baphomet-gate.webp");
+            org.assertj.core.api.Assertions.assertThat(artwork.attr("width")).isEqualTo("415");
+            org.assertj.core.api.Assertions.assertThat(artwork.attr("height")).isEqualTo("553");
+            org.assertj.core.api.Assertions.assertThat(artwork.attr("loading")).isEqualTo("lazy");
+            org.assertj.core.api.Assertions.assertThat(artwork.attr("decoding")).isEqualTo("async");
+
+            var question = dialog.expectFirst("#entry-gate-question");
+            org.assertj.core.api.Assertions.assertThat(question.text())
+                    .isEqualTo("Antes de continuarmos, você é cristão, judeu ou muçulmano?");
+
+            var yesBtn = dialog.expectFirst("button#entry-gate-yes-btn");
+            org.assertj.core.api.Assertions.assertThat(yesBtn.text()).isEqualTo("SIM");
+            org.assertj.core.api.Assertions.assertThat(yesBtn.attr("type")).isEqualTo("button");
+
+            var noBtn = dialog.expectFirst("button#entry-gate-no-btn");
+            org.assertj.core.api.Assertions.assertThat(noBtn.text()).isEqualTo("NÃO");
+            org.assertj.core.api.Assertions.assertThat(noBtn.attr("type")).isEqualTo("button");
+            org.assertj.core.api.Assertions.assertThat(noBtn.hasAttr("autofocus")).isTrue();
+
+            var denied = dialog.expectFirst("p#entry-gate-denied");
+            org.assertj.core.api.Assertions.assertThat(denied.attr("role")).isEqualTo("alert");
+            org.assertj.core.api.Assertions.assertThat(denied.hasAttr("hidden")).isTrue();
+            org.assertj.core.api.Assertions.assertThat(denied.text())
+                    .isEqualTo("Lamento, mas este conteúdo não foi feito para você!");
+        }
+    }
 }

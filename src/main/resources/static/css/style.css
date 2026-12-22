@@ -6371,3 +6371,209 @@ dialog::backdrop {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   TELA DE ENTRADA (ENTRY GATE - PRIMEIRO ACESSO PÚBLICO)
+   ========================================================================== */
+html.entry-gate-pending,
+html.entry-gate-pending body {
+  background: #000000;
+}
+
+html.entry-gate-pending body::before,
+html.entry-gate-pending body > :not(#entry-gate-dialog) {
+  visibility: hidden;
+}
+
+.entry-gate-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px 20px;
+  border: 0;
+  background: #000000;
+  color: var(--color-paper);
+  overflow-y: auto;
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.entry-gate-dialog[open] {
+  display: flex;
+}
+
+.entry-gate-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.entry-gate-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.entry-gate-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+.entry-gate-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: #000000;
+}
+
+@starting-style {
+  .entry-gate-dialog[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+
+  .entry-gate-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: #000000;
+  }
+}
+
+.entry-gate-inner {
+  margin: auto;
+  width: min(100%, 520px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.entry-gate-artwork {
+  width: min(72vw, 310px);
+  max-height: 46vh;
+  max-height: 46dvh;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.entry-gate-question {
+  margin: 0;
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  color: var(--color-bone);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 14px rgba(163, 0, 0, 0.35);
+}
+
+.entry-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.entry-gate-question[hidden],
+.entry-gate-actions[hidden],
+.entry-gate-denied[hidden] {
+  display: none;
+}
+
+.entry-gate-btn {
+  min-width: 144px;
+  min-height: 48px;
+  padding: 12px 28px;
+  font-family: var(--font-typewriter);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.entry-gate-btn--yes {
+  background: #0d0d0d;
+  color: var(--color-paper);
+  border: 2px solid var(--border-rough);
+}
+
+.entry-gate-btn--yes:hover {
+  background: #1a0000;
+  border-color: var(--color-blood);
+  color: #ffffff;
+}
+
+.entry-gate-btn--no {
+  background: var(--color-blood);
+  color: #ffffff;
+  border: 2px solid var(--color-blood-glow);
+}
+
+.entry-gate-btn--no:hover {
+  background: #c20000;
+  box-shadow: var(--shadow-blood);
+}
+
+.entry-gate-btn:focus-visible {
+  outline: 3px solid var(--color-bone);
+  outline-offset: 4px;
+}
+
+.entry-gate-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.entry-gate-denied {
+  margin: 4px 0 0;
+  padding: 16px 22px;
+  max-width: 440px;
+  border: 1px solid var(--color-blood);
+  background: #0c0000;
+  color: var(--color-bone);
+  font-family: var(--font-typewriter);
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  line-height: 1.5;
+  box-shadow: 0 0 18px rgba(163, 0, 0, 0.28);
+}
+
+.entry-gate-denied:focus-visible {
+  outline: 2px solid var(--color-bone);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-gate-dialog,
+  .entry-gate-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+
+  .entry-gate-btn {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .entry-gate-dialog {
+    padding: 20px 16px;
+  }
+
+  .entry-gate-artwork {
+    max-height: 42vh;
+    max-height: 42dvh;
+  }
+
+  .entry-gate-btn {
+    flex: 1 1 130px;
+    max-width: 200px;
+    min-width: 0;
+  }
+}
