@@ -353,6 +353,32 @@ class PublicCatalogControllerTests {
     }
 
     @Test
+    void deveExibirTituloESubtituloAtualizadosNaSecaoDeEdicoesDaHome() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+        var doc = Jsoup.parse(html);
+        var editionsSection = doc.expectFirst("section#edicoes-disponiveis");
+        org.assertj.core.api.Assertions.assertThat(editionsSection.expectFirst("h2[data-i18n=section_editions_title]").text())
+                .isEqualTo("Lançamentos recentes disponíveis");
+        org.assertj.core.api.Assertions.assertThat(editionsSection.expectFirst("p.sub-title[data-i18n=section_editions_sub]").text())
+                .isEqualTo("Tiragens limitadas • Nada digital, apenas impresso");
+
+        String js = java.nio.file.Files.readString(
+                Path.of("src/main/resources/static/js/script.js"), java.nio.charset.StandardCharsets.UTF_8);
+        org.assertj.core.api.Assertions.assertThat(js)
+                .contains("section_editions_title: 'Lançamentos recentes disponíveis'")
+                .contains("section_editions_sub: 'Tiragens limitadas • Nada digital, apenas impresso'")
+                .contains("section_editions_title: 'Available Recent Releases'")
+                .contains("section_editions_sub: 'Limited print runs • Nothing digital, print only'")
+                .doesNotContain("Edições Disponíveis em Português")
+                .doesNotContain("Tiragens impressas limitadas • Envio para todo o Brasil");
+    }
+
+    @Test
     void deveApontarBotaoComprarEdicaoAtualParaMaiorEdicaoPublicadaPorIdioma() throws Exception {
         cadastrar(57, IdiomaEdicao.PT, "30.00", StatusEstoque.AVAILABLE, true);
         cadastrar(58, IdiomaEdicao.PT, "30.00", StatusEstoque.SOLDOUT, true);
