@@ -43,6 +43,7 @@ class StaticAssetsOptimizationTests {
     private static final List<String> ATIVOS_WEBP = List.of(
             "acervo-edicoes-historia.webp",
             "baphomet-gate.webp",
+            "baphomet-gate-denied.webp",
             "capa-edicao-57.webp",
             "capa-edicao-58.webp",
             "cta-assinatura-bg.webp",
@@ -149,6 +150,12 @@ class StaticAssetsOptimizationTests {
         assertThat(gateDims[0]).isEqualTo(415);
         assertThat(gateDims[1]).isEqualTo(553);
         assertThat(Files.size(gateAsset)).isLessThanOrEqualTo(100 * 1024);
+
+        Path gateDeniedAsset = ASSETS_DIR.resolve("baphomet-gate-denied.webp");
+        int[] gateDeniedDims = lerDimensoesWebp(gateDeniedAsset);
+        assertThat(gateDeniedDims[0]).isEqualTo(gateDims[0]);
+        assertThat(gateDeniedDims[1]).isEqualTo(gateDims[1]);
+        assertThat(Files.size(gateDeniedAsset)).isLessThanOrEqualTo(100 * 1024);
     }
 
     @Test

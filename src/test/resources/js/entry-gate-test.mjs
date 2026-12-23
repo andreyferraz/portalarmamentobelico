@@ -28,20 +28,37 @@ function createClassList(initial = []) {
   };
 }
 
-function createElementStub({ id = '', tagName = 'DIV', attrs = {}, textContent = '', hidden = false } = {}) {
+function createElementStub({
+  id = '',
+  tagName = 'DIV',
+  attrs = {},
+  textContent = '',
+  hidden = false,
+  complete = false,
+  naturalWidth = 0,
+  rectHeight = 0
+} = {}) {
   const listeners = new Map();
   const attributes = new Map(Object.entries(attrs));
   const el = {
     id,
     tagName,
     hidden,
+    complete,
+    naturalWidth,
+    decoded: false,
     disabled: false,
     removed: false,
     textContent,
     focused: false,
     open: false,
     classList: createClassList(),
-    style: { cssText: '' },
+    style: { cssText: '', minHeight: '' },
+    getBoundingClientRect: () => ({ height: rectHeight }),
+    decode: () => {
+      el.decoded = true;
+      return Promise.resolve();
+    },
     getAttribute: (name) => (attributes.has(name) ? attributes.get(name) : null),
     setAttribute: (name, val) => {
       attributes.set(name, String(val));
@@ -52,14 +69,19 @@ function createElementStub({ id = '', tagName = 'DIV', attrs = {}, textContent =
       attributes.delete(name);
       if (name === 'open') el.open = false;
     },
-    addEventListener: (type, handler) => {
+    addEventListener: (type, handler, options) => {
       if (!listeners.has(type)) listeners.set(type, []);
-      listeners.get(type).push(handler);
+      listeners.get(type).push({ handler, once: Boolean(options && options.once) });
     },
     dispatchEvent: (event) => {
-      const handlers = listeners.get(event.type) || [];
-      for (const handler of handlers) {
-        handler.call(el, event);
+      const entries = (listeners.get(event.type) || []).slice();
+      for (const entry of entries) {
+        if (entry.once) {
+          const list = listeners.get(event.type);
+          const idx = list.indexOf(entry);
+          if (idx >= 0) list.splice(idx, 1);
+        }
+        entry.handler.call(el, event);
       }
       return !event.defaultPrevented;
     },
@@ -118,13 +140,39 @@ function createDomScenario({
   failSet = false,
   hasGateDialog = true,
   hasAdminDialog = true,
-  supportsOverlay = false
+  supportsOverlay = false,
+  deniedImageComplete = true,
+  deniedImageNaturalWidth = 415,
+  contentRectHeight = 167.4
 } = {}) {
   const storage = createStorage(initialStorage, { failGet, failSet });
   const docListeners = new Map();
   const docClassList = createClassList(['entry-gate-pending']);
   const elements = new Map();
 
+  const artworkStageEl = createElementStub({
+    id: 'entry-gate-artwork-stage',
+    tagName: 'DIV'
+  });
+  const defaultArtworkEl = createElementStub({
+    id: 'entry-gate-artwork',
+    tagName: 'IMG',
+    attrs: { src: '/assets/baphomet-gate.webp', width: '415', height: '553' },
+    complete: true,
+    naturalWidth: 415
+  });
+  const deniedArtworkEl = createElementStub({
+    id: 'entry-gate-artwork-denied',
+    tagName: 'IMG',
+    attrs: { src: '/assets/baphomet-gate-denied.webp', width: '415', height: '553' },
+    complete: deniedImageComplete,
+    naturalWidth: deniedImageNaturalWidth
+  });
+  const contentEl = createElementStub({
+    id: 'entry-gate-content',
+    tagName: 'DIV',
+    rectHeight: contentRectHeight
+  });
   const questionEl = createElementStub({
     id: 'entry-gate-question',
     tagName: 'H1',
@@ -164,6 +212,10 @@ function createDomScenario({
 
   if (hasGateDialog) {
     elements.set('entry-gate-dialog', gateDialog);
+    elements.set('entry-gate-artwork-stage', artworkStageEl);
+    elements.set('entry-gate-artwork', defaultArtworkEl);
+    elements.set('entry-gate-artwork-denied', deniedArtworkEl);
+    elements.set('entry-gate-content', contentEl);
     elements.set('entry-gate-question', questionEl);
     elements.set('entry-gate-actions', actionsEl);
     elements.set('entry-gate-yes-btn', yesBtn);
@@ -250,6 +302,10 @@ function createDomScenario({
     docClassList,
     gateDialog,
     adminDialog,
+    artworkStageEl,
+    defaultArtworkEl,
+    deniedArtworkEl,
+    contentEl,
     questionEl,
     actionsEl,
     yesBtn,
@@ -287,15 +343,20 @@ assert.equal(g.readEntryGatePassed(okStorage), true);
 // 2. Primeiro acesso: abre dialog modal, remove entry-gate-pending e bloqueia Esc/cancel
 assert.equal(base.gateDialog.open, true, 'entry gate should open on first visit');
 assert.equal(base.docClassList.contains('entry-gate-pending'), false, 'entry-gate-pending must be removed after opening');
+assert.equal(base.artworkStageEl.getAttribute('data-state'), null, 'default artwork should be active initially');
+assert.equal(base.deniedArtworkEl.decoded, true, 'denied artwork should be pre-decoded once gate opens');
 
 const cancelEvent = createEvent('cancel');
 base.gateDialog.dispatchEvent(cancelEvent);
 assert.equal(cancelEvent.defaultPrevented, true, 'Esc/cancel must be prevented on entry gate');
 assert.equal(base.gateDialog.open, true, 'entry gate must stay open after cancel attempt');
 
-// 3. Clique em SIM: mantém modal aberto, oculta pergunta, oculta/remove botões, exibe mensagem e NÃO grava localStorage
+// 3. Clique em SIM: mantém modal aberto, troca desenho para braços cruzados sem deslocar altura, oculta pergunta/botões, exibe mensagem e NÃO grava localStorage
 base.yesBtn.dispatchEvent(createEvent('click'));
 assert.equal(base.gateDialog.open, true);
+assert.equal(base.artworkStageEl.getAttribute('data-state'), 'denied', 'YES must activate denied artwork');
+assert.equal(base.artworkStageEl.getAttribute('data-denied-ready'), 'true', 'YES must mark denied artwork ready when already loaded');
+assert.equal(base.contentEl.style.minHeight, '168px', 'YES must preserve content height to prevent vertical artwork shift');
 assert.equal(base.questionEl.hidden, true);
 assert.equal(base.actionsEl.hidden, true);
 assert.equal(base.actionsEl.removed, true, 'YES must remove actions container from DOM until reload');
@@ -306,13 +367,30 @@ assert.equal(base.deniedEl.focused, true);
 assert.equal(base.gateDialog.getAttribute('aria-labelledby'), 'entry-gate-denied');
 assert.equal(base.storage.getItem('ab_entry_gate_passed'), null, 'YES must not persist approval');
 
-// 3b. Recarregar a página após clicar em SIM: pergunta e botões reaparecem normalmente
+// 3a. Clique em SIM em rede lenta (imagem ainda carregando): mantém imagem base por baixo até concluir load, e degrada bem em caso de erro
+const slowYes = createDomScenario({ deniedImageComplete: false, deniedImageNaturalWidth: 0 });
+slowYes.yesBtn.dispatchEvent(createEvent('click'));
+assert.equal(slowYes.artworkStageEl.getAttribute('data-state'), 'denied');
+assert.equal(slowYes.artworkStageEl.getAttribute('data-denied-ready'), null, 'must keep default artwork visible underneath while denied image loads');
+slowYes.deniedArtworkEl.complete = true;
+slowYes.deniedArtworkEl.naturalWidth = 415;
+slowYes.deniedArtworkEl.dispatchEvent(createEvent('load'));
+assert.equal(slowYes.artworkStageEl.getAttribute('data-denied-ready'), 'true', 'must mark denied artwork ready upon load');
+
+const errorYes = createDomScenario({ deniedImageComplete: false, deniedImageNaturalWidth: 0 });
+errorYes.deniedArtworkEl.dispatchEvent(createEvent('error'));
+assert.equal(errorYes.deniedArtworkEl.hidden, true, 'broken denied artwork must stay hidden so default artwork remains visible');
+errorYes.yesBtn.dispatchEvent(createEvent('click'));
+assert.equal(errorYes.artworkStageEl.getAttribute('data-denied-ready'), null);
+
+// 3b. Recarregar a página após clicar em SIM: desenho inicial, pergunta e botões reaparecem normalmente
 const reloadedAfterYes = createDomScenario({
   initialStorage: base.storage.getItem('ab_entry_gate_passed')
     ? { ab_entry_gate_passed: base.storage.getItem('ab_entry_gate_passed') }
     : {}
 });
 assert.equal(reloadedAfterYes.gateDialog.open, true, 'reloading after YES must show entry gate again');
+assert.equal(reloadedAfterYes.artworkStageEl.getAttribute('data-state'), null, 'reloading after YES must restore default pointing artwork');
 assert.equal(reloadedAfterYes.questionEl.hidden, false);
 assert.equal(reloadedAfterYes.actionsEl.hidden, false);
 assert.equal(reloadedAfterYes.actionsEl.removed, false);
@@ -320,11 +398,12 @@ assert.equal(reloadedAfterYes.yesBtn.disabled, false);
 assert.equal(reloadedAfterYes.noBtn.disabled, false);
 assert.equal(reloadedAfterYes.deniedEl.hidden, true);
 
-// 4. Clique em NÃO: grava localStorage, desabilita botões e fecha modal
+// 4. Clique em NÃO: grava localStorage, desabilita botões, não troca desenho e fecha modal
 const noFlow = createDomScenario();
 assert.equal(noFlow.gateDialog.open, true);
 noFlow.noBtn.dispatchEvent(createEvent('click'));
 await new Promise((r) => setTimeout(r, 10));
+assert.equal(noFlow.artworkStageEl.getAttribute('data-state'), null, 'NO must not switch to denied artwork');
 assert.equal(noFlow.storage.getItem('ab_entry_gate_passed'), 'true', 'NO must persist approval');
 assert.equal(noFlow.yesBtn.disabled, true);
 assert.equal(noFlow.noBtn.disabled, true);

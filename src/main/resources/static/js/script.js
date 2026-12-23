@@ -3442,11 +3442,40 @@
       return;
     }
 
+    const artworkStageEl = document.getElementById('entry-gate-artwork-stage');
+    const deniedArtworkEl = document.getElementById('entry-gate-artwork-denied');
+    const contentEl = document.getElementById('entry-gate-content');
     const questionEl = document.getElementById('entry-gate-question');
     const actionsEl = document.getElementById('entry-gate-actions');
     const yesBtn = document.getElementById('entry-gate-yes-btn');
     const noBtn = document.getElementById('entry-gate-no-btn');
     const deniedEl = document.getElementById('entry-gate-denied');
+
+    const markDeniedArtworkReady = () => {
+      if (artworkStageEl && deniedArtworkEl && !deniedArtworkEl.hidden && deniedArtworkEl.naturalWidth > 0) {
+        artworkStageEl.setAttribute('data-denied-ready', 'true');
+      }
+    };
+
+    const warmDeniedArtwork = () => {
+      if (!deniedArtworkEl || deniedArtworkEl.hidden) return;
+      if (typeof deniedArtworkEl.decode === 'function') {
+        deniedArtworkEl.decode().catch(() => {});
+      }
+    };
+
+    if (deniedArtworkEl) {
+      deniedArtworkEl.addEventListener('error', () => {
+        deniedArtworkEl.hidden = true;
+      }, { once: true });
+
+      deniedArtworkEl.addEventListener('load', () => {
+        if (artworkStageEl && artworkStageEl.getAttribute('data-state') === 'denied') {
+          markDeniedArtworkReady();
+        }
+        warmDeniedArtwork();
+      }, { once: true });
+    }
 
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
@@ -3454,6 +3483,18 @@
 
     if (yesBtn) {
       yesBtn.addEventListener('click', () => {
+        if (contentEl && typeof contentEl.getBoundingClientRect === 'function') {
+          const contentHeight = contentEl.getBoundingClientRect().height;
+          if (contentHeight > 0) {
+            contentEl.style.minHeight = `${Math.ceil(contentHeight)}px`;
+          }
+        }
+        if (artworkStageEl && (!deniedArtworkEl || !deniedArtworkEl.hidden)) {
+          artworkStageEl.setAttribute('data-state', 'denied');
+          if (deniedArtworkEl && deniedArtworkEl.complete && deniedArtworkEl.naturalWidth > 0) {
+            markDeniedArtworkReady();
+          }
+        }
         if (deniedEl) {
           deniedEl.hidden = false;
           dialog.setAttribute('aria-labelledby', 'entry-gate-denied');
@@ -3488,6 +3529,9 @@
       } else {
         dialog.setAttribute('open', '');
       }
+    }
+    if (deniedArtworkEl && deniedArtworkEl.complete && deniedArtworkEl.naturalWidth > 0) {
+      warmDeniedArtwork();
     }
     clearPending();
   }

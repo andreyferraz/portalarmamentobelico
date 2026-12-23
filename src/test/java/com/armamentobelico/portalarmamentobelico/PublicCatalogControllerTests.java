@@ -647,27 +647,40 @@ class PublicCatalogControllerTests {
             org.assertj.core.api.Assertions.assertThat(dialog.hasAttr("role")).isFalse();
             org.assertj.core.api.Assertions.assertThat(dialog.hasAttr("aria-modal")).isFalse();
 
-            var artwork = dialog.expectFirst("img.entry-gate-artwork");
+            var artworkStage = dialog.expectFirst("#entry-gate-artwork-stage.entry-gate-artwork-stage");
+
+            var artwork = artworkStage.expectFirst("img#entry-gate-artwork.entry-gate-artwork.entry-gate-artwork--default");
             org.assertj.core.api.Assertions.assertThat(artwork.attr("src")).isEqualTo("/assets/baphomet-gate.webp");
+            org.assertj.core.api.Assertions.assertThat(artwork.attr("alt")).isEmpty();
             org.assertj.core.api.Assertions.assertThat(artwork.attr("width")).isEqualTo("415");
             org.assertj.core.api.Assertions.assertThat(artwork.attr("height")).isEqualTo("553");
             org.assertj.core.api.Assertions.assertThat(artwork.attr("loading")).isEqualTo("lazy");
             org.assertj.core.api.Assertions.assertThat(artwork.attr("decoding")).isEqualTo("async");
 
-            var question = dialog.expectFirst("#entry-gate-question");
+            var deniedArtwork = artworkStage.expectFirst("img#entry-gate-artwork-denied.entry-gate-artwork.entry-gate-artwork--denied");
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("src")).isEqualTo("/assets/baphomet-gate-denied.webp");
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("alt")).isEmpty();
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("width")).isEqualTo("415");
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("height")).isEqualTo("553");
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("loading")).isEqualTo("lazy");
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("fetchpriority")).isEqualTo("low");
+            org.assertj.core.api.Assertions.assertThat(deniedArtwork.attr("decoding")).isEqualTo("async");
+
+            var content = dialog.expectFirst("#entry-gate-content.entry-gate-content");
+            var question = content.expectFirst("#entry-gate-question");
             org.assertj.core.api.Assertions.assertThat(question.text())
                     .isEqualTo("Antes de continuarmos, você é cristão, judeu ou muçulmano?");
 
-            var yesBtn = dialog.expectFirst("button#entry-gate-yes-btn");
+            var yesBtn = content.expectFirst("button#entry-gate-yes-btn");
             org.assertj.core.api.Assertions.assertThat(yesBtn.text()).isEqualTo("SIM");
             org.assertj.core.api.Assertions.assertThat(yesBtn.attr("type")).isEqualTo("button");
 
-            var noBtn = dialog.expectFirst("button#entry-gate-no-btn");
+            var noBtn = content.expectFirst("button#entry-gate-no-btn");
             org.assertj.core.api.Assertions.assertThat(noBtn.text()).isEqualTo("NÃO");
             org.assertj.core.api.Assertions.assertThat(noBtn.attr("type")).isEqualTo("button");
             org.assertj.core.api.Assertions.assertThat(noBtn.hasAttr("autofocus")).isTrue();
 
-            var denied = dialog.expectFirst("p#entry-gate-denied");
+            var denied = content.expectFirst("p#entry-gate-denied");
             org.assertj.core.api.Assertions.assertThat(denied.attr("role")).isEqualTo("alert");
             org.assertj.core.api.Assertions.assertThat(denied.hasAttr("hidden")).isTrue();
             org.assertj.core.api.Assertions.assertThat(denied.text())

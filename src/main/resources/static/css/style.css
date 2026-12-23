@@ -6452,7 +6452,13 @@ html.entry-gate-pending body > :not(#entry-gate-dialog) {
   gap: 20px;
 }
 
+.entry-gate-artwork-stage {
+  display: grid;
+  place-items: center;
+}
+
 .entry-gate-artwork {
+  grid-area: 1 / 1;
   width: min(72vw, 310px);
   max-height: 46vh;
   max-height: 46dvh;
@@ -6460,6 +6466,31 @@ html.entry-gate-pending body > :not(#entry-gate-dialog) {
   object-fit: contain;
   user-select: none;
   pointer-events: none;
+}
+
+.entry-gate-artwork--denied {
+  opacity: 0;
+  z-index: 1;
+}
+
+.entry-gate-artwork-stage[data-state="denied"] .entry-gate-artwork--denied {
+  opacity: 1;
+}
+
+.entry-gate-artwork-stage[data-state="denied"][data-denied-ready="true"] .entry-gate-artwork--default {
+  opacity: 0;
+}
+
+.entry-gate-artwork--denied[hidden] {
+  display: none;
+}
+
+.entry-gate-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
 }
 
 .entry-gate-question {
