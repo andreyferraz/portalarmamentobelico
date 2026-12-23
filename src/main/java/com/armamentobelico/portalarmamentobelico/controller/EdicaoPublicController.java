@@ -1,8 +1,10 @@
 package com.armamentobelico.portalarmamentobelico.controller;
 
+import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.armamentobelico.portalarmamentobelico.dto.EdicaoDetalhesDTO;
+import com.armamentobelico.portalarmamentobelico.dto.SeoMetadata;
 import com.armamentobelico.portalarmamentobelico.model.Edicao;
 import com.armamentobelico.portalarmamentobelico.model.EdicaoFoto;
 import com.armamentobelico.portalarmamentobelico.model.IdiomaEdicao;
@@ -41,6 +44,9 @@ public class EdicaoPublicController {
         Edicao edicao = detalhes.edicao();
         boolean isPt = edicao.getIdioma() == IdiomaEdicao.PT;
 
+        String baseUrl = (String) model.getAttribute("siteBaseUrl");
+        model.addAttribute("seo", SeoMetadata.forEdicao(
+                baseUrl, edicao, detalhes.fotos(), detalhes.entrevistas(), detalhes.versaoAlternativaUrl()));
         model.addAttribute("bodyClass", "page-edicao");
         model.addAttribute("pageTitle", edicao.getTitulo().toUpperCase() + " | Armamento Bélico Zine");
         model.addAttribute("detalhes", detalhes);
@@ -58,10 +64,12 @@ public class EdicaoPublicController {
     }
 
     @GetMapping("/{numero}")
-    public String redirecionarPadrao(@PathVariable Integer numero) {
+    public ResponseEntity<Void> redirecionarPadrao(@PathVariable Integer numero) {
         String url = edicaoService.resolverUrlPadraoPorNumero(numero)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Edição não encontrada."));
-        return "redirect:" + url;
+        return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY)
+                .location(URI.create(url))
+                .build();
     }
 
     private String serializarPageDataJson(EdicaoDetalhesDTO detalhes) {

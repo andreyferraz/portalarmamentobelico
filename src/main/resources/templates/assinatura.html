@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
     th:replace="~{layout :: layout('Assinatura | Armamento Bélico Zine', ~{::content})}">
-<header>
-    <title th:text="${title}"></title>
-</header>
 
 <div th:fragment="content">
 
@@ -12,13 +9,14 @@
             <span class="tape-tag blood">APOIO CONTÍNUO</span>
             <h1 class="gothic-title" data-i18n="subscription_title">Assine o Armamento Bélico</h1>
             <p class="sub-title" data-i18n="subscription_sub">
+                Receba em casa as 4 edições impressas do ano com brindes inclusos
             </p>
             <img th:src="@{/assets/divisor-edicoes.webp}" alt="" class="editions-divider" width="1400" height="324" decoding="async" aria-hidden="true">
         </div>
 
         <!-- AVISO NA VERSÃO EM INGLÊS (ASSINATURA EXCLUSIVA PARA EDIÇÕES EM PORTUGUÊS) -->
-        <div id="sub-intl-notice" class="sub-warning-intl" style="display: none;" role="alert">
-            <h3 class="pirata-title">NOT YET AVAILABLE FOR THIS LANGUAGE</h3>
+        <div id="sub-intl-notice" class="sub-warning-intl" lang="en" style="display: none;" role="alert">
+            <h2 class="pirata-title">NOT YET AVAILABLE FOR THIS LANGUAGE</h2>
             <p data-i18n="subscription_warning">
                 Not yet available for this language. Subscriptions are currently only available for editions in
                 Brazilian Portuguese.

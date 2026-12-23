@@ -99,7 +99,7 @@
                         <button type="button" class="event-flyer-btn"
                             th:attr="data-flyer-src=${ev.flyerUrl},data-flyer-title=${ev.titulo},aria-label=${'Ampliar flyer de ' + ev.titulo}">
                             <img th:src="${ev.flyerUrl}" th:alt="${'Flyer do evento ' + ev.titulo}"
-                                class="xerox-img" loading="lazy">
+                                class="xerox-img" loading="lazy" decoding="async">
                         </button>
                     </div>
                     <div class="event-card-body">
@@ -185,7 +185,7 @@
                             evento.
                         </div>
                         <div id="ev-flyer-preview-wrap" class="flyer-preview-box" hidden>
-                            <img id="ev-flyer-preview" src="" alt="Pré-visualização do flyer selecionado">
+                            <img id="ev-flyer-preview" alt="Pré-visualização do flyer selecionado">
                             <span class="flyer-preview-caption">Pré-visualização do flyer</span>
                         </div>
                     </div>
@@ -343,7 +343,7 @@
                         class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="flyer-dialog-body">
-                <img id="flyer-dialog-img" src="" alt="">
+                <img id="flyer-dialog-img" alt="">
             </div>
         </div>
     </dialog>

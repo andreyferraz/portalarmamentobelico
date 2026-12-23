@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
     th:replace="~{layout :: layout('Início | Armamento Bélico Zine', ~{::content})}">
-<header>
-    <title th:text="${title}"></title>
-</header>
 
-<div th:fragment="content">
+<main id="main-content" th:fragment="content">
 
     <!-- HERO / MANIFESTO UNDERGROUND (LARGURA TOTAL DA PÁGINA) -->
     <section class="hero-cult-banner">
@@ -55,7 +52,7 @@
     </section>
 
     <!-- CONTEÚDO PRINCIPAL -->
-    <main class="main-wrapper">
+    <div class="main-wrapper">
 
         <!-- SEÇÃO CTA: ASSINATURA ANUAL DO FANZINE (COM ARTE OBSCURA DO BAPHOMET) -->
         <section class="subscription-cta-section" id="cta-assinatura">
@@ -164,9 +161,43 @@
                 <img th:src="@{/assets/divisor-edicoes.webp}" alt="" class="editions-divider" width="1400" height="324" loading="lazy" decoding="async" aria-hidden="true">
             </div>
 
-            <!-- Container dinâmico alimentado pelo script.js com produtos filtrados pelo idioma atual -->
+            <!-- Container com cards SSR (enriquecido/sincronizado via script.js) -->
             <div class="products-grid" id="products-grid-container">
-                <!-- Renderizado dinamicamente via script.js -->
+                <article class="product-card"
+                    th:each="item : ${destaquesHomePt}"
+                    th:attr="data-stock=${item.inStock ? 'instock' : 'soldout'}">
+                    <div class="product-badge-wrap">
+                        <span th:if="${!item.inStock or item.stockStatus == 'soldout'}" class="tape-tag dark">ESGOTADO</span>
+                        <span th:if="${item.inStock and item.stockStatus == 'low'}" class="tape-tag warning">ÚLTIMAS UNIDADES</span>
+                        <span th:if="${item.inStock and item.stockStatus != 'low' and item.stockStatus != 'soldout'}" class="tape-tag blood">EM ESTOQUE</span>
+                    </div>
+                    <div class="product-cover-wrap">
+                        <a th:href="${item.detailUrl}" class="product-cover-link" th:aria-label="${'Ver detalhes de ' + item.title}">
+                            <img th:src="${item.cover}" th:alt="${item.title}" class="xerox-img" loading="lazy" decoding="async">
+                        </a>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-edition-number" th:text="${item.date}">Agosto / 2026</span>
+                        <h3 class="product-title pirata-title">
+                            <a th:href="${item.detailUrl}" th:text="${item.title}">Armamento Bélico</a>
+                        </h3>
+                        <p class="product-bands-list" th:if="${item.bands != null and !#strings.isEmpty(item.bands)}">
+                            <strong>Destaques:</strong> <span th:text="${item.bands}">Bandas</span>
+                        </p>
+                        <a th:href="${item.detailUrl}" class="product-details-link">
+                            Ver detalhes da edição <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <div class="product-price-bar" th:classappend="${!item.inStock} ? ' is-soldout' : ''">
+                            <span class="product-price" th:if="${item.inStock and item.price != null}"
+                                th:text="${item.currency + ' ' + #numbers.formatDecimal(item.price, 1, 2, 'COMMA')}">R$ 30,00</span>
+                            <button type="button" th:if="${item.inStock}" class="btn-brutal btn-blood btn-sm"
+                                th:attr="data-add-to-cart-id=${item.id}">
+                                <span class="inverted-cross">✝</span> Comprar Cópia
+                            </button>
+                            <button type="button" th:if="${!item.inStock}" class="btn-sold-out" disabled>Esgotado</button>
+                        </div>
+                    </div>
+                </article>
             </div>
 
             <div style="text-align: center; margin-top: 30px;">
@@ -201,7 +232,8 @@
                         th:aria-label="${'Reproduzir vídeo: ' + videoDestaqueHome.titulo}">
                         <img th:src="${'https://i.ytimg.com/vi/' + videoDestaqueHome.videoId + '/hqdefault.jpg'}"
                             th:alt="${videoDestaqueHome.titulo}"
-                            class="youtube-facade-thumb" loading="lazy">
+                            width="480" height="360"
+                            class="youtube-facade-thumb" loading="lazy" decoding="async">
                         <span class="youtube-play-btn" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
                     </button>
                 </div>
@@ -255,7 +287,7 @@
             </div>
         </section>
 
-    </main>
+    </div>
 
     <script>
         function updateYearsOfActivity() {
@@ -274,5 +306,5 @@
         }
         updateYearsOfActivity();
     </script>
-</div>
+</main>
 </html>

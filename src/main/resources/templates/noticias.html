@@ -62,7 +62,7 @@
                 <div class="news-feed-thumb" th:if="${item.noticia.imagemDestaquePath != null}">
                     <a th:href="@{/noticias/{slug}(slug=${item.noticia.slug})}">
                         <img th:src="@{/uploads/{file}(file=${item.noticia.imagemDestaquePath})}"
-                            th:alt="${item.noticia.tituloPt}" class="xerox-img" loading="lazy">
+                            th:alt="${item.noticia.tituloPt}" class="xerox-img" loading="lazy" decoding="async">
                     </a>
                 </div>
 

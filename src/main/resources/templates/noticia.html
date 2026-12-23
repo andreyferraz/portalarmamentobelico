@@ -33,10 +33,10 @@
                 </h1>
                 <div class="article-meta">
                     <span>
-                        📅 <span th:text="${noticia.dataFormatadaPt}"
+                        📅 <time th:datetime="${noticia.dataPublicacao}" th:text="${noticia.dataFormatadaPt}"
                             th:attr="data-text-pt=${noticia.dataFormatadaPt},data-text-en=${noticia.temVersaoEn() ? noticia.dataFormatadaEn : noticia.dataFormatadaPt}">
                             24 de Agosto de 2026
-                        </span>
+                        </time>
                     </span>
                     <span>
                         ✍ <span data-i18n="news_meta_by">Por:</span> <span th:text="${noticia.autor}">Editoria Armamento Bélico</span>
@@ -55,6 +55,7 @@
             <figure class="article-featured-img" th:if="${noticia.imagemDestaquePath != null}">
                 <img th:src="@{/uploads/{file}(file=${noticia.imagemDestaquePath})}"
                     th:alt="${noticia.tituloPt}" class="xerox-img"
+                    fetchpriority="high" decoding="async"
                     style="max-height: 520px; width: 100%; object-fit: cover;">
                 <figcaption th:if="${noticia.legendaImagemPt != null}"
                     th:text="${noticia.legendaImagemPt}"
@@ -67,7 +68,7 @@
             <!-- Corpo da Notícia (HTML sanitizado via HtmlSanitizerService / JSoup) -->
             <div class="article-body">
                 <div class="lang-content-pt" th:utext="${noticia.conteudoHtmlPt}"></div>
-                <div class="lang-content-en" th:if="${noticia.temVersaoEn()}" th:utext="${noticia.conteudoHtmlEn}" style="display: none;"></div>
+                <div class="lang-content-en" lang="en" th:if="${noticia.temVersaoEn()}" th:utext="${noticia.conteudoHtmlEn}" style="display: none;"></div>
             </div>
 
             <!-- Tags da Notícia -->
@@ -82,10 +83,10 @@
             <section class="news-cta-card" th:if="${edicaoVinculadaPt != null or edicaoVinculadaEn != null}">
                 <!-- Variante PT -->
                 <div class="news-cta-lang-pt" th:if="${edicaoVinculadaPt != null}">
-                    <h4 class="pirata-title news-cta-title"
+                    <h2 class="pirata-title news-cta-title"
                         th:text="${edicaoVinculadaPt.statusEstoque.inStock ? 'Adquira a Edição #' + edicaoVinculadaPt.numeroEdicao + ' Impressa' : 'Edição #' + edicaoVinculadaPt.numeroEdicao + ' — Tiragem Esgotada'}">
                         Adquira a Edição Impressa
-                    </h4>
+                    </h2>
                     <p class="news-cta-desc"
                         th:text="${noticia.ctaTextoPt != null ? noticia.ctaTextoPt : (edicaoVinculadaPt.subtitulo != null ? edicaoVinculadaPt.subtitulo : edicaoVinculadaPt.descricao)}">
                         Descrição da edição vinculada
@@ -109,11 +110,11 @@
                 </div>
 
                 <!-- Variante EN -->
-                <div class="news-cta-lang-en" th:if="${edicaoVinculadaEn != null}" style="display: none;">
-                    <h4 class="pirata-title news-cta-title"
+                <div class="news-cta-lang-en" lang="en" th:if="${edicaoVinculadaEn != null}" style="display: none;">
+                    <h2 class="pirata-title news-cta-title"
                         th:text="${edicaoVinculadaEn.statusEstoque.inStock ? 'Get Physical Print Issue #' + edicaoVinculadaEn.numeroEdicao : 'Issue #' + edicaoVinculadaEn.numeroEdicao + ' — Sold Out'}">
                         Get Physical Print Issue
-                    </h4>
+                    </h2>
                     <p class="news-cta-desc"
                         th:text="${noticia.ctaTextoEn != null ? noticia.ctaTextoEn : (edicaoVinculadaEn.subtitulo != null ? edicaoVinculadaEn.subtitulo : edicaoVinculadaEn.descricao)}">
                         Linked issue description

@@ -36,6 +36,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/assets/**")
                 .addResourceLocations("classpath:/static/assets/")
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+        registry.addResourceHandler("/favicon.ico")
+                .addResourceLocations("classpath:/static/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+        registry.addResourceHandler("/css/**")
+                .addResourceLocations("classpath:/static/css/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic().mustRevalidate());
+        registry.addResourceHandler("/js/**")
+                .addResourceLocations("classpath:/static/js/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic().mustRevalidate());
     }
 
     @Override
@@ -57,6 +66,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/login",
                         "/logout",
                         "/favicon.ico",
+                        "/robots.txt",
+                        "/sitemap.xml",
                         "/error");
     }
 }

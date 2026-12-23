@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.armamentobelico.portalarmamentobelico.dto.EventoPublicCardDTO;
 import com.armamentobelico.portalarmamentobelico.dto.EventoPublicFormDTO;
+import com.armamentobelico.portalarmamentobelico.dto.SeoMetadata;
 import com.armamentobelico.portalarmamentobelico.exceptions.FileUploadException;
 import com.armamentobelico.portalarmamentobelico.model.EstadoBrasil;
 import com.armamentobelico.portalarmamentobelico.model.Evento;
@@ -45,6 +46,9 @@ public class EventoPublicController {
         String statusSelecionado = eventoService.normalizarFiltroTemporalPublico(status);
         List<EventoPublicCardDTO> eventos = eventoService.listarAprovadosPublico(estadoSelecionado, statusSelecionado);
 
+        boolean filtrado = !"all".equals(estadoSelecionado) || !"all".equals(statusSelecionado);
+        String baseUrl = (String) model.getAttribute("siteBaseUrl");
+        model.addAttribute("seo", SeoMetadata.forEventos(baseUrl, filtrado, eventos));
         model.addAttribute("bodyClass", "page-eventos");
         model.addAttribute("eventos", eventos);
         model.addAttribute("estados", EstadoBrasil.values());

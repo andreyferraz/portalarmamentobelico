@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
     th:replace="~{layout :: layout('Aliados | Armamento Bélico Zine', ~{::content})}">
-<header>
-    <title th:text="${title}"></title>
-</header>
 
 <div th:fragment="content">
 
@@ -38,7 +35,7 @@
                     <img th:if="${aliado.logoPath != null and !#strings.isEmpty(aliado.logoPath)}"
                          th:src="@{/uploads/{arquivo}(arquivo=${aliado.logoPath})}"
                          th:alt="${aliado.nome}"
-                         loading="lazy">
+                         loading="lazy" decoding="async">
                     <span th:if="${aliado.logoPath == null or #strings.isEmpty(aliado.logoPath)}"
                           class="ally-logo-fallback"
                           th:text="${aliado.textoLogoEfetivo}">
@@ -46,7 +43,7 @@
                     </span>
                 </div>
 
-                <h3 class="pirata-title ally-name" th:text="${aliado.nome}">Nome do Aliado</h3>
+                <h2 class="pirata-title ally-name" th:text="${aliado.nome}">Nome do Aliado</h2>
 
                 <span class="ally-type"
                       th:attr="data-text-pt=${aliado.subtituloPt}, data-text-en=${aliado.subtituloEn}"

@@ -54,6 +54,7 @@ class StaticAssetsOptimizationTests {
             "logo-armamento-belico.webp",
             "main-wrapper-bg.webp",
             "manifesto-fisico.webp",
+            "og-default.webp",
             "youtube-spotlight-bg.webp");
 
     private static final List<String> ARQUIVOS_REMOVIDOS = List.of(
@@ -156,6 +157,12 @@ class StaticAssetsOptimizationTests {
         assertThat(gateDeniedDims[0]).isEqualTo(gateDims[0]);
         assertThat(gateDeniedDims[1]).isEqualTo(gateDims[1]);
         assertThat(Files.size(gateDeniedAsset)).isLessThanOrEqualTo(100 * 1024);
+
+        Path ogDefaultAsset = ASSETS_DIR.resolve("og-default.webp");
+        int[] ogDims = lerDimensoesWebp(ogDefaultAsset);
+        assertThat(ogDims[0]).isEqualTo(1200);
+        assertThat(ogDims[1]).isEqualTo(630);
+        assertThat(Files.size(ogDefaultAsset)).isLessThanOrEqualTo(100 * 1024);
     }
 
     @Test

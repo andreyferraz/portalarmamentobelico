@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.armamentobelico.portalarmamentobelico.dto.NoticiaDetalheViewDTO;
+import com.armamentobelico.portalarmamentobelico.dto.SeoMetadata;
 import com.armamentobelico.portalarmamentobelico.model.Noticia;
 import com.armamentobelico.portalarmamentobelico.service.NoticiaService;
 
@@ -28,6 +29,8 @@ public class NoticiaPublicController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notícia não encontrada."));
 
         Noticia noticia = detalhes.noticia();
+        String baseUrl = (String) model.getAttribute("siteBaseUrl");
+        model.addAttribute("seo", SeoMetadata.forNoticia(baseUrl, noticia, detalhes.tags()));
         model.addAttribute("bodyClass", "page-noticia");
         model.addAttribute("pageTitle", noticia.getTituloPt() + " | Armamento Bélico Zine");
         model.addAttribute("detalhes", detalhes);

@@ -47,6 +47,7 @@ class ArchiveCatalogJsTests {
                 .contains("aria-disabled")
                 .contains("decoding=\"async\"")
                 .contains("replaceState")
-                .contains("archive_filter_year_all");
+                .contains("archive_filter_year_all")
+                .contains("<a href=");
     }
 }

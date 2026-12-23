@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
     th:replace="~{layout :: layout('Edições e Loja | Armamento Bélico Zine', ~{::content})}">
-<header>
-    <title th:text="${title}"></title>
-</header>
 
 <div th:fragment="content">
 
@@ -31,13 +28,78 @@
             </div>
         </div>
 
-        <!-- GRID GERAL DE TODAS AS EDIÇÕES -->
+        <!-- GRID GERAL DE TODAS AS EDIÇÕES (SSR inicial + filtros/paginação client-side via script.js) -->
         <div class="products-grid" id="products-grid-container">
-            <!-- Preenchido pelo script.js com a página ativa das edições publicadas no idioma ativo -->
+            <article class="product-card"
+                th:each="item : ${arquivoItensPaginaPt}"
+                th:attr="data-stock=${item.inStock ? 'instock' : 'soldout'}">
+                <div class="product-badge-wrap">
+                    <span th:if="${!item.inStock or item.stockStatus == 'soldout'}" class="tape-tag dark">ESGOTADO</span>
+                    <span th:if="${item.inStock and item.stockStatus == 'low'}" class="tape-tag warning">ÚLTIMAS UNIDADES</span>
+                    <span th:if="${item.inStock and item.stockStatus != 'low' and item.stockStatus != 'soldout'}" class="tape-tag blood">EM ESTOQUE</span>
+                </div>
+                <div class="product-cover-wrap">
+                    <a th:href="${item.detailUrl}" class="product-cover-link" th:aria-label="${'Ver detalhes de ' + item.title}">
+                        <img th:src="${item.cover}" th:alt="${item.title}" class="xerox-img" loading="lazy" decoding="async">
+                    </a>
+                </div>
+                <div class="product-info">
+                    <span class="product-edition-number" th:text="${item.date}">Agosto / 2026</span>
+                    <h3 class="product-title pirata-title">
+                        <a th:href="${item.detailUrl}" th:text="${item.title}">Armamento Bélico</a>
+                    </h3>
+                    <p class="product-bands-list" th:if="${item.bands != null and !#strings.isEmpty(item.bands)}">
+                        <strong>Destaques:</strong> <span th:text="${item.bands}">Bandas</span>
+                    </p>
+                    <a th:href="${item.detailUrl}" class="product-details-link">
+                        Ver detalhes da edição <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <div class="product-price-bar" th:classappend="${!item.inStock} ? ' is-soldout' : ''">
+                        <span class="product-price" th:if="${item.inStock and item.price != null}"
+                            th:text="${item.currency + ' ' + #numbers.formatDecimal(item.price, 1, 2, 'COMMA')}">R$ 30,00</span>
+                        <button type="button" th:if="${item.inStock}" class="btn-brutal btn-blood btn-sm"
+                            th:attr="data-add-to-cart-id=${item.id}">
+                            <span class="inverted-cross">✝</span> Comprar Cópia
+                        </button>
+                        <button type="button" th:if="${!item.inStock}" class="btn-sold-out" disabled>Esgotado</button>
+                    </div>
+                </div>
+            </article>
         </div>
 
-        <!-- PAGINAÇÃO CLIENT-SIDE DO ARQUIVO -->
-        <nav id="archive-pagination" class="archive-pagination" aria-label="Paginação de edições" hidden></nav>
+        <!-- PAGINAÇÃO SSR + CLIENT-SIDE DO ARQUIVO -->
+        <nav id="archive-pagination" class="archive-pagination" aria-label="Paginação de edições"
+            th:hidden="${arquivoTotalPaginas == null or arquivoTotalPaginas <= 1}">
+            <th:block th:if="${arquivoTotalPaginas != null and arquivoTotalPaginas > 1}">
+                <p class="archive-pagination-summary" role="status" aria-live="polite"
+                    th:text="${'Exibindo ' + arquivoInicioItem + '–' + arquivoFimItem + ' de ' + arquivoTotalItens + ' edições'}">
+                    Exibindo 1–12 de 24 edições
+                </p>
+                <div class="archive-pagination-controls">
+                    <span th:if="${arquivoPaginaAtual <= 1}" class="archive-page-btn archive-page-nav" aria-disabled="true">← Anterior</span>
+                    <a th:if="${arquivoPaginaAtual > 1}"
+                        th:href="${arquivoPaginaAtual == 2 ? '/arquivo' : '/arquivo?pagina=' + (arquivoPaginaAtual - 1)}"
+                        class="archive-page-btn archive-page-nav"
+                        th:attr="data-archive-page=${arquivoPaginaAtual - 1}">← Anterior</a>
+
+                    <th:block th:each="token : ${arquivoPaginasTokens}">
+                        <span th:if="${token == 'ellipsis'}" class="archive-page-ellipsis" aria-hidden="true">…</span>
+                        <a th:if="${token != 'ellipsis'}"
+                            th:href="${token == '1' ? '/arquivo' : '/arquivo?pagina=' + token}"
+                            class="archive-page-btn"
+                            th:classappend="${token == ('' + arquivoPaginaAtual)} ? ' is-current' : ''"
+                            th:attr="data-archive-page=${token}, aria-label=${'Página ' + token}, aria-current=${token == ('' + arquivoPaginaAtual) ? 'page' : null}"
+                            th:text="${token}">1</a>
+                    </th:block>
+
+                    <span th:if="${arquivoPaginaAtual >= arquivoTotalPaginas}" class="archive-page-btn archive-page-nav" aria-disabled="true">Próxima →</span>
+                    <a th:if="${arquivoPaginaAtual < arquivoTotalPaginas}"
+                        th:href="${'/arquivo?pagina=' + (arquivoPaginaAtual + 1)}"
+                        class="archive-page-btn archive-page-nav"
+                        th:attr="data-archive-page=${arquivoPaginaAtual + 1}">Próxima →</a>
+                </div>
+            </th:block>
+        </nav>
 
         <script type="application/json" id="catalog-page-data" th:if="${catalogPageDataJson != null}" th:utext="${catalogPageDataJson}"></script>
 
@@ -101,11 +163,13 @@
                      th:if="${edicaoMaisRecentePt != null and edicaoMaisRecentePt.cover != null and !#strings.isEmpty(edicaoMaisRecentePt.cover)}">
                     <div class="archive-sub-ghost-card" aria-hidden="true"></div>
                     <figure class="archive-sub-cover-stage">
-                        <img th:src="${edicaoMaisRecentePt.cover}"
-                             th:alt="${'Capa da edição #' + edicaoMaisRecentePt.editionNumber + ' do Armamento Bélico Zine'}"
-                             class="archive-sub-cover-img"
-                             loading="lazy"
-                             decoding="async">
+                        <a th:href="${edicaoMaisRecentePt.detailUrl}">
+                            <img th:src="${edicaoMaisRecentePt.cover}"
+                                 th:alt="${'Capa da edição #' + edicaoMaisRecentePt.editionNumber + ' do Armamento Bélico Zine'}"
+                                 class="archive-sub-cover-img"
+                                 loading="lazy"
+                                 decoding="async">
+                        </a>
                         <figcaption class="archive-sub-cover-caption">
                             <span th:text="${'Última lançada • Edição #' + edicaoMaisRecentePt.editionNumber}">
                                 Última lançada • Edição #58

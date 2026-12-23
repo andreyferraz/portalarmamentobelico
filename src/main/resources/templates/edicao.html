@@ -37,7 +37,7 @@
                         aria-label="Ampliar imagem da edição">
                         <img th:src="@{/uploads/{file}(file=${edicao.capaPath})}"
                             th:alt="${(isPt ? 'Capa oficial — ' : 'Official cover — ') + edicao.titulo}"
-                            id="edition-main-photo" class="edition-main-photo">
+                            id="edition-main-photo" class="edition-main-photo" fetchpriority="high" decoding="async">
                         <span class="edition-zoom-hint" aria-hidden="true">
                             <i class="fa-solid fa-magnifying-glass-plus"></i>
                             <span data-i18n="edition_zoom_hint">Ampliar</span>
@@ -60,7 +60,7 @@
                     <button type="button" class="edition-thumb-btn is-active" data-photo-index="0" aria-pressed="true"
                         th:aria-label="${(isPt ? 'Capa oficial — ' : 'Official cover — ') + edicao.titulo}">
                         <img th:src="@{/uploads/{file}(file=${edicao.capaPath})}"
-                            th:alt="${(isPt ? 'Capa oficial — ' : 'Official cover — ') + edicao.titulo}" loading="lazy">
+                            th:alt="${(isPt ? 'Capa oficial — ' : 'Official cover — ') + edicao.titulo}" loading="lazy" decoding="async">
                         <span class="edition-thumb-tag" th:text="${isPt ? 'Capa' : 'Cover'}">Capa</span>
                     </button>
 
@@ -70,7 +70,7 @@
                         aria-pressed="false"
                         th:aria-label="${foto.legenda != null ? foto.legenda : ((isPt ? 'Foto extra ' : 'Extra photo ') + (stat.index + 1) + ' — ' + edicao.titulo)}">
                         <img th:src="@{/uploads/{file}(file=${foto.arquivoPath})}"
-                            th:alt="${foto.legenda != null ? foto.legenda : ((isPt ? 'Foto extra ' : 'Extra photo ') + (stat.index + 1))}" loading="lazy">
+                            th:alt="${foto.legenda != null ? foto.legenda : ((isPt ? 'Foto extra ' : 'Extra photo ') + (stat.index + 1))}" loading="lazy" decoding="async">
                     </button>
                 </div>
             </div>
@@ -341,7 +341,7 @@
                     <button type="button" class="youtube-facade-btn"
                         th:aria-label="${(isPt ? 'Reproduzir vídeo: ' : 'Play video: ') + edicao.titulo}">
                         <img th:src="${'https://i.ytimg.com/vi/' + youtubeVideoId + '/hqdefault.jpg'}"
-                            th:alt="${edicao.titulo}" class="youtube-facade-thumb" loading="lazy">
+                            th:alt="${edicao.titulo}" width="480" height="360" class="youtube-facade-thumb" loading="lazy" decoding="async">
                         <span class="youtube-play-btn" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
                     </button>
                 </div>

@@ -1,15 +1,41 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+<html th:lang="${seo != null and seo.lang != null ? seo.lang : 'pt-BR'}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
     th:fragment="layout(title, content)">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${title} ?: 'ARMAMENTO BÉLICO ZINE | Fanzine Impresso de Metal Extremo'">ARMAMENTO BÉLICO ZINE | Fanzine Impresso de Metal Extremo</title>
-  <meta name="description" content="Fanzine impresso e independente de Death Metal, Black Metal, Grindcore e Doom. Desde 2008 registrando o verdadeiro underground mundial.">
+  <title th:text="${seo != null and seo.title != null ? seo.title : (title ?: 'ARMAMENTO BÉLICO ZINE | Fanzine Impresso de Metal Extremo')}">ARMAMENTO BÉLICO ZINE | Fanzine Impresso de Metal Extremo</title>
+  <meta name="description" th:content="${seo != null and seo.description != null ? seo.description : 'Fanzine impresso e independente de Death Metal, Black Metal, Grindcore e Doom. Desde 2008 registrando o verdadeiro underground mundial.'}">
+  <meta name="robots" th:if="${seo != null and seo.robots != null}" th:content="${seo.robots}">
+  <meta name="theme-color" content="#080808">
+  <link rel="canonical" th:if="${seo != null and seo.canonicalUrl != null}" th:href="${seo.canonicalUrl}">
+  <link rel="alternate" th:if="${seo != null and !#lists.isEmpty(seo.alternateLinks)}" th:each="alt : ${seo.alternateLinks}" th:hreflang="${alt.hreflang}" th:href="${alt.href}">
+  <th:block th:if="${seo != null and seo.canonicalUrl != null}">
+    <meta property="og:site_name" content="Armamento Bélico Zine">
+    <meta property="og:type" th:content="${seo.ogType ?: 'website'}">
+    <meta property="og:title" th:content="${seo.title}">
+    <meta property="og:description" th:content="${seo.description}">
+    <meta property="og:url" th:content="${seo.canonicalUrl}">
+    <meta property="og:locale" th:content="${seo.ogLocale ?: 'pt_BR'}">
+    <meta property="og:locale:alternate" th:if="${seo.ogLocaleAlternate != null}" th:content="${seo.ogLocaleAlternate}">
+    <meta property="og:image" th:if="${seo.ogImage != null}" th:content="${seo.ogImage}">
+    <meta property="og:image:alt" th:if="${seo.ogImageAlt != null}" th:content="${seo.ogImageAlt}">
+    <meta name="twitter:card" th:if="${seo.twitterCard != null}" th:content="${seo.twitterCard}">
+    <meta name="twitter:title" th:if="${seo.twitterCard != null}" th:content="${seo.title}">
+    <meta name="twitter:description" th:if="${seo.twitterCard != null}" th:content="${seo.description}">
+    <meta name="twitter:image" th:if="${seo.twitterCard != null and seo.ogImage != null}" th:content="${seo.ogImage}">
+  </th:block>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Special+Elite&family=Cinzel:wght@700;900&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <link rel="icon" th:href="@{/assets/favicon.png}" type="image/png">
+  <link rel="apple-touch-icon" th:href="@{/assets/favicon.png}">
+  <th:block th:if="${seo != null and !#lists.isEmpty(seo.jsonLdScripts)}">
+    <script th:each="jsonLd : ${seo.jsonLdScripts}" type="application/ld+json" th:utext="${jsonLd}"></script>
+  </th:block>
   <script sec:authorize="!isAuthenticated()">
     (function () {
       try {
@@ -126,7 +152,7 @@
 
         <!-- Coluna 2: Navegação -->
         <div>
-          <h4 class="footer-col-title pirata-title">Navegação</h4>
+          <h2 class="footer-col-title pirata-title">Navegação</h2>
           <ul class="footer-links-list">
             <li><a th:href="@{/}" data-i18n="nav_home">Início</a></li>
             <li><a th:href="@{/historia}" data-i18n="nav_history">História</a></li>
@@ -141,31 +167,31 @@
 
         <!-- Coluna 3: Documentação -->
         <div>
-          <h4 class="footer-col-title pirata-title">Legal & Contato</h4>
+          <h2 class="footer-col-title pirata-title">Legal &amp; Contato</h2>
           <ul class="footer-links-list">
-            <li><a th:href="@{/privacidade}" data-i18n="footer_privacy">Privacidade & Cookies</a></li>
-            <li><a href="https://wa.me/5527981076157" target="_blank" rel="noopener">WhatsApp Oficial</a></li>
+            <li><a th:href="@{/privacidade}" data-i18n="footer_privacy">Privacidade &amp; Cookies</a></li>
+            <li><a href="https://wa.me/5527981076157" target="_blank" rel="noopener noreferrer">WhatsApp Oficial</a></li>
             <li><a href="mailto:armamento.belico.zine@gmail.com">Contato por E-mail</a></li>
           </ul>
         </div>
 
         <!-- Coluna 4: Redes Sociais Brutais -->
         <div>
-          <h4 class="footer-col-title pirata-title">Redes Subterrâneas</h4>
+          <h2 class="footer-col-title pirata-title">Redes Subterrâneas</h2>
           <div class="footer-socials">
-            <a href="https://www.youtube.com/@armamentobelicozine" target="_blank" rel="noopener" class="social-link-btn">
+            <a href="https://www.youtube.com/@armamentobelicozine" target="_blank" rel="noopener noreferrer" class="social-link-btn">
               <i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube Oficial
             </a>
-            <a href="https://www.instagram.com/revistadeathmetal/" target="_blank" rel="noopener" class="social-link-btn">
+            <a href="https://www.instagram.com/revistadeathmetal/" target="_blank" rel="noopener noreferrer" class="social-link-btn">
               <i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram Zine
             </a>
-            <a href="https://www.facebook.com/zinedeathmetal" target="_blank" rel="noopener" class="social-link-btn">
+            <a href="https://www.facebook.com/zinedeathmetal" target="_blank" rel="noopener noreferrer" class="social-link-btn">
               <i class="fa-brands fa-facebook-f" aria-hidden="true"></i> Facebook Zine
             </a>
-            <a href="https://nascemosmortos.bandcamp.com/" target="_blank" rel="noopener" class="social-link-btn">
+            <a href="https://nascemosmortos.bandcamp.com/" target="_blank" rel="noopener noreferrer" class="social-link-btn">
               <i class="fa-brands fa-bandcamp" aria-hidden="true"></i> Bandcamp Distro
             </a>
-            <a href="https://wa.me/5527981076157" target="_blank" rel="noopener" class="social-link-btn">
+            <a href="https://wa.me/5527981076157" target="_blank" rel="noopener noreferrer" class="social-link-btn">
               <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp Direto
             </a>
           </div>
@@ -179,7 +205,7 @@
         </span>
         <span class="footer-dev-credit">
           <span data-i18n="footer_dev_prefix">Desenvolvido com devoção e ódio por</span>
-          <a href="https://andreyferraz.com.br" target="_blank" rel="noopener">Andrêy Ferraz</a>.
+          <a href="https://andreyferraz.com.br" target="_blank" rel="noopener noreferrer">Andrêy Ferraz</a>.
           <span data-i18n="footer_dev_suffix">Puro metal infernal.</span>
         </span>
         <button sec:authorize="!isAuthenticated()" type="button" class="footer-admin-btn" id="admin-login-trigger" commandfor="admin-login-dialog" command="show-modal">
@@ -199,7 +225,7 @@
     <div class="admin-login-header">
       <div class="admin-login-title-wrap">
         <i class="fa-solid fa-skull-crossbones" aria-hidden="true"></i>
-        <h1 id="admin-login-title" class="pirata-title">Acesso Restrito</h1>
+        <h2 id="admin-login-title" class="pirata-title">Acesso Restrito</h2>
       </div>
       <button type="button" class="admin-login-close" commandfor="admin-login-dialog" command="close" aria-label="Fechar modal de login">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -288,14 +314,14 @@
   </dialog>
 
   <!-- TELA DE ENTRADA (PRIMEIRO ACESSO PÚBLICO) -->
-  <dialog sec:authorize="!isAuthenticated()" id="entry-gate-dialog" class="entry-gate-dialog" closedby="none" aria-labelledby="entry-gate-question">
+  <dialog sec:authorize="!isAuthenticated()" id="entry-gate-dialog" class="entry-gate-dialog" closedby="none" aria-labelledby="entry-gate-question" data-nosnippet>
     <div class="entry-gate-inner">
       <div id="entry-gate-artwork-stage" class="entry-gate-artwork-stage">
         <img id="entry-gate-artwork" th:src="@{/assets/baphomet-gate.webp}" alt="" class="entry-gate-artwork entry-gate-artwork--default" width="415" height="553" loading="lazy" decoding="async">
         <img id="entry-gate-artwork-denied" th:src="@{/assets/baphomet-gate-denied.webp}" alt="" class="entry-gate-artwork entry-gate-artwork--denied" width="415" height="553" loading="lazy" fetchpriority="low" decoding="async">
       </div>
       <div id="entry-gate-content" class="entry-gate-content">
-        <h1 id="entry-gate-question" class="entry-gate-question pirata-title" data-i18n="entry_gate_question">Antes de continuarmos, você é cristão, judeu ou muçulmano?</h1>
+        <h2 id="entry-gate-question" class="entry-gate-question pirata-title" data-i18n="entry_gate_question">Antes de continuarmos, você é cristão, judeu ou muçulmano?</h2>
         <div id="entry-gate-actions" class="entry-gate-actions">
           <button type="button" id="entry-gate-yes-btn" class="entry-gate-btn entry-gate-btn--yes" data-entry-gate-choice="yes" data-i18n="entry_gate_yes">SIM</button>
           <button type="button" id="entry-gate-no-btn" class="entry-gate-btn entry-gate-btn--no" data-entry-gate-choice="no" data-i18n="entry_gate_no" autofocus>NÃO</button>
@@ -316,7 +342,7 @@
   </script>
 
   <!-- Script Core Único -->
-  <script th:src="@{/js/script.js}"></script>
+  <script th:src="@{/js/script.js}" defer></script>
 </body>
 
 </html>

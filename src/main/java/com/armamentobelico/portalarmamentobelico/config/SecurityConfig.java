@@ -59,6 +59,8 @@ public class SecurityConfig {
                                 "/api/entrevistas/buscar",
                                 "/vendor/**",
                                 "/favicon.ico",
+                                "/robots.txt",
+                                "/sitemap.xml",
                                 "/webjars/**")
                         .permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
@@ -91,7 +93,9 @@ public class SecurityConfig {
                     || path.startsWith("/uploads/")
                     || path.startsWith("/vendor/")
                     || path.startsWith("/webjars/")
-                    || "/favicon.ico".equals(path);
+                    || "/favicon.ico".equals(path)
+                    || "/robots.txt".equals(path)
+                    || "/sitemap.xml".equals(path);
         }
 
         @Override

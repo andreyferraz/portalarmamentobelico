@@ -10,6 +10,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.armamentobelico.portalarmamentobelico.dto.SeoMetadata;
+
 import jakarta.servlet.http.HttpServletResponse;
 
 @ControllerAdvice
@@ -53,6 +55,7 @@ public class GlobalExceptionHandler {
 
     private String renderError(Model model, HttpServletResponse response, int status, String title, String message) {
         response.setStatus(status);
+        model.addAttribute("seo", SeoMetadata.forError(status, title));
         model.addAttribute("status", status);
         model.addAttribute("errorTitle", title);
         model.addAttribute("errorMessage", message);

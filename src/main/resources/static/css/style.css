@@ -4,8 +4,7 @@
    Author: Senior UI/UX Front-End Architect
    ========================================================================== */
 
-/* --- GOOGLE FONTS IMPORT --- */
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Special+Elite&family=Cinzel:wght@700;900&display=swap');
+/* --- FONTES CARREGADAS VIA <link rel="preconnect"> + <link rel="stylesheet"> EM layout.html --- */
 
 /* --- VARIÁVEIS CSS DO TEMA DAS TREVAS --- */
 :root {
@@ -2018,6 +2017,9 @@ h1, h2, h3, h4, .gothic-title {
 }
 
 .archive-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 40px;
   min-height: 40px;
   padding: 6px 12px;
@@ -2026,6 +2028,7 @@ h1, h2, h3, h4, .gothic-title {
   color: var(--color-paper);
   font-family: var(--font-mono);
   font-size: 0.85rem;
+  text-decoration: none;
   cursor: pointer;
   text-transform: uppercase;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -5171,7 +5174,7 @@ dialog::backdrop {
   font-size: 1.2rem;
 }
 
-.admin-login-header h1 {
+.admin-login-header h2 {
   margin: 0;
   font-size: 1.65rem;
   color: var(--color-bone);

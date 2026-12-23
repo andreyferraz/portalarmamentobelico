@@ -1127,6 +1127,16 @@
       const isFirst = pageInfo.currentPage <= 1;
       const isLast = pageInfo.currentPage >= pageInfo.totalPages;
       const pages = buildPaginationPages(pageInfo.currentPage, pageInfo.totalPages);
+      const basePath = (window.location && window.location.pathname) ? window.location.pathname : '/arquivo';
+      const currentSearch = (window.location && window.location.search) ? window.location.search : '';
+      const buildPageHref = (targetPage) => {
+        const qs = buildArchiveQueryString(currentSearch, {
+          stock: ARCHIVE_STATE.stock,
+          year: ARCHIVE_STATE.year,
+          page: targetPage
+        });
+        return `${basePath}${qs}`;
+      };
 
       const pageButtonsHtml = pages.map(token => {
         if (token === 'ellipsis') {
@@ -1134,14 +1144,23 @@
         }
         const isCurrent = token === pageInfo.currentPage;
         const label = currentLang === 'pt' ? `Página ${token}` : `Page ${token}`;
-        return `<button type="button" class="archive-page-btn${isCurrent ? ' is-current' : ''}" data-archive-page="${token}" aria-label="${label}"${isCurrent ? ' aria-current="page"' : ''}>${token}</button>`;
+        const href = escapeHtml(buildPageHref(token));
+        return `<a href="${href}" class="archive-page-btn${isCurrent ? ' is-current' : ''}" data-archive-page="${token}" aria-label="${label}"${isCurrent ? ' aria-current="page"' : ''}>${token}</a>`;
       }).join('');
+
+      const prevControlHtml = isFirst
+        ? `<span class="archive-page-btn archive-page-nav" aria-disabled="true">${escapeHtml(t.archive_page_prev)}</span>`
+        : `<a href="${escapeHtml(buildPageHref(pageInfo.currentPage - 1))}" class="archive-page-btn archive-page-nav" data-archive-page="${pageInfo.currentPage - 1}">${escapeHtml(t.archive_page_prev)}</a>`;
+
+      const nextControlHtml = isLast
+        ? `<span class="archive-page-btn archive-page-nav" aria-disabled="true">${escapeHtml(t.archive_page_next)}</span>`
+        : `<a href="${escapeHtml(buildPageHref(pageInfo.currentPage + 1))}" class="archive-page-btn archive-page-nav" data-archive-page="${pageInfo.currentPage + 1}">${escapeHtml(t.archive_page_next)}</a>`;
 
       controlsHtml = `
         <div class="archive-pagination-controls">
-          <button type="button" class="archive-page-btn archive-page-nav" data-archive-page="${isFirst ? 1 : pageInfo.currentPage - 1}" aria-disabled="${isFirst ? 'true' : 'false'}">${escapeHtml(t.archive_page_prev)}</button>
+          ${prevControlHtml}
           ${pageButtonsHtml}
-          <button type="button" class="archive-page-btn archive-page-nav" data-archive-page="${isLast ? pageInfo.totalPages : pageInfo.currentPage + 1}" aria-disabled="${isLast ? 'true' : 'false'}">${escapeHtml(t.archive_page_next)}</button>
+          ${nextControlHtml}
         </div>
       `;
     }
@@ -2194,9 +2213,11 @@
     const paginationEl = document.getElementById('archive-pagination');
     if (paginationEl) {
       paginationEl.addEventListener('click', (event) => {
-        const btn = event.target.closest('button[data-archive-page]');
-        if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
-        const targetPage = Number.parseInt(btn.getAttribute('data-archive-page') || '', 10);
+        const link = event.target.closest('[data-archive-page]');
+        if (!link || link.getAttribute('aria-disabled') === 'true') return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const targetPage = Number.parseInt(link.getAttribute('data-archive-page') || '', 10);
         if (!Number.isFinite(targetPage) || targetPage < 1 || targetPage === ARCHIVE_STATE.page) return;
         ARCHIVE_STATE.page = targetPage;
         renderArchiveCatalog({ syncUrl: true, shouldScroll: true });

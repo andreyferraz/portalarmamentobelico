@@ -137,11 +137,11 @@ class EdicaoPublicControllerTests {
         cadastrar(60, IdiomaEdicao.PT, "30.00", false); // rascunho
 
         mockMvc.perform(get("/edicoes/58"))
-                .andExpect(status().is3xxRedirection())
+                .andExpect(status().isMovedPermanently())
                 .andExpect(redirectedUrl("/edicoes/pt/58"));
 
         mockMvc.perform(get("/edicoes/59"))
-                .andExpect(status().is3xxRedirection())
+                .andExpect(status().isMovedPermanently())
                 .andExpect(redirectedUrl("/edicoes/en/59"));
 
         mockMvc.perform(get("/edicoes/pt/60"))

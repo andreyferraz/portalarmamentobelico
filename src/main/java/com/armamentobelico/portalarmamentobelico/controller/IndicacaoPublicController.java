@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.armamentobelico.portalarmamentobelico.dto.IndicacaoPublicCardDTO;
 import com.armamentobelico.portalarmamentobelico.dto.IndicacaoPublicFormDTO;
+import com.armamentobelico.portalarmamentobelico.dto.SeoMetadata;
 import com.armamentobelico.portalarmamentobelico.dto.VerificacaoBandaResponseDTO;
 import com.armamentobelico.portalarmamentobelico.exceptions.ConflitoIndicacaoBandaException;
 import com.armamentobelico.portalarmamentobelico.model.IndicacaoBanda;
@@ -33,8 +34,9 @@ public class IndicacaoPublicController {
     @GetMapping("/indique")
     public String paginaIndique(
             @RequestParam(name = "banda", required = false) String banda,
+            @RequestParam(name = "enviado", required = false) String enviado,
             Model model) {
-        popularModeloPagina(model);
+        popularModeloPagina(model, banda != null || enviado != null);
         if (!model.containsAttribute("indicacaoForm")) {
             IndicacaoPublicFormDTO form = new IndicacaoPublicFormDTO();
             if (banda != null) {
@@ -71,13 +73,13 @@ public class IndicacaoPublicController {
                             + ") foi registrada e passará pela avaliação da curadoria antes de aparecer na lista pública.");
             return "redirect:/indique?enviado=true#indicar-banda";
         } catch (ConflitoIndicacaoBandaException ex) {
-            popularModeloPagina(model);
+            popularModeloPagina(model, true);
             model.addAttribute("indicacaoForm", form);
             model.addAttribute("verificacaoConflito", ex.getVerificacao());
             model.addAttribute("indicacaoErro", ex.getMessage());
             return "indique";
         } catch (IllegalArgumentException ex) {
-            popularModeloPagina(model);
+            popularModeloPagina(model, true);
             model.addAttribute("indicacaoForm", form);
             model.addAttribute("indicacaoErro", ex.getMessage());
             return "indique";
@@ -89,10 +91,20 @@ public class IndicacaoPublicController {
     public ResponseEntity<VerificacaoBandaResponseDTO> verificarBanda(
             @RequestParam(defaultValue = "") String nome,
             @RequestParam(defaultValue = "") String pais) {
-        return ResponseEntity.ok(indicacaoService.verificarBanda(nome, pais));
+        return ResponseEntity.ok()
+                .header("X-Robots-Tag", "noindex")
+                .body(indicacaoService.verificarBanda(nome, pais));
     }
 
-    private void popularModeloPagina(Model model) {
+    private void popularModeloPagina(Model model, boolean noindex) {
+        String baseUrl = (String) model.getAttribute("siteBaseUrl");
+        model.addAttribute("seo", SeoMetadata.forPage(
+                baseUrl,
+                "/indique",
+                "Indique uma Horda | Armamento Bélico Zine",
+                "Indique bandas de Death Metal, Black Metal, Grindcore e Doom com material físico lançado para entrevista no Armamento Bélico Zine.",
+                noindex ? SeoMetadata.ROBOTS_NOINDEX_FOLLOW : SeoMetadata.ROBOTS_INDEX,
+                "Indique uma Horda"));
         List<IndicacaoPublicCardDTO> indicacoesPublicas = indicacaoService.listarPublicas();
         model.addAttribute("bodyClass", "page-indique");
         model.addAttribute("indicacoesPublicas", indicacoesPublicas);

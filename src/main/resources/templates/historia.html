@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
     th:replace="~{layout :: layout('História | Armamento Bélico Zine', ~{::content})}">
-<header>
-    <title th:text="${title}"></title>
-</header>
 
 <div th:fragment="content">
 
@@ -38,7 +35,7 @@
         </div>
 
         <!-- Conteúdo em Inglês (Alternado com i18n) -->
-        <div class="lang-content-en" style="display: none;">
+        <div class="lang-content-en" lang="en" style="display: none;">
           <h2 class="pirata-title" style="font-size: 2.2rem; margin-bottom: 15px; color: #fff;">
             Born in the Catacombs of 2008
           </h2>
@@ -87,6 +84,7 @@
                   <img th:src="${edicao.cover}"
                        th:alt="${edicao.title}"
                        class="xerox-img history-slide-img"
+                       decoding="async"
                        th:attr="loading=${iter.first ? 'eager' : 'lazy'}">
                 </div>
                 <figcaption class="history-slide-caption">
