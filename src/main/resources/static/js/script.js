@@ -184,7 +184,7 @@
       band_search_title: 'Essa Banda Já Passou pelo Zine?',
       band_search_sub: 'Confira se a banda que tu gostaria de ler uma entrevista já foi entrevistada em alguma de nossas edições em algum momento',
       band_search_label: 'Nome da banda',
-      band_search_placeholder: 'Ex: Diabolizer, Vulcão, Grave Miasma...',
+      band_search_placeholder: 'Ex: Blasphemy',
       band_search_btn: 'Pesquisar',
       entry_gate_question: 'Antes de continuarmos, você é cristão, judeu ou muçulmano?',
       entry_gate_yes: 'SIM',
