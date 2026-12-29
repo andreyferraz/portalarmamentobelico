@@ -441,7 +441,7 @@ class PublicCatalogControllerTests {
                 .doesNotContain("wa.me/5527981076157");
         var cta = doc.expectFirst("#cta-assinatura-arquivo");
         org.assertj.core.api.Assertions.assertThat(cta.text())
-                .contains("2 edições já esgotaram no arquivo")
+                .contains("2 edições já esgotaram no catálogo")
                 .contains("ESGOTADO")
                 .contains("R$ 20,00")
                 .contains("Última lançada • Edição #58");
@@ -475,7 +475,7 @@ class PublicCatalogControllerTests {
 
         var cta = Jsoup.parse(html).expectFirst("#cta-assinatura-arquivo");
         org.assertj.core.api.Assertions.assertThat(cta.text())
-                .contains("1 edição já esgotou no arquivo")
+                .contains("1 edição já esgotou no catálogo")
                 .doesNotContain("1 edições");
     }
 
@@ -551,6 +551,25 @@ class PublicCatalogControllerTests {
                 "https://www.facebook.com/zinedeathmetal",
                 "https://nascemosmortos.bandcamp.com/",
                 "https://wa.me/5527981076157");
+    }
+
+    @Test
+    void naoDeveExibirBotaoDeContatoPorEmailNoRodape() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        var footerLinks = Jsoup.parse(html).select("footer.site-footer .footer-links-list a");
+        List<String> hrefs = footerLinks.stream().map(a -> a.attr("href")).toList();
+        List<String> textos = footerLinks.stream().map(org.jsoup.nodes.Element::text).toList();
+
+        org.assertj.core.api.Assertions.assertThat(hrefs)
+                .doesNotContain("mailto:armamento.belico.zine@gmail.com");
+        org.assertj.core.api.Assertions.assertThat(textos)
+                .doesNotContain("Contato por E-mail")
+                .contains("Privacidade & Cookies", "WhatsApp Oficial");
     }
 
     @Test
