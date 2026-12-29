@@ -116,8 +116,17 @@ class NoticiaPublicControllerTests {
         mockMvc.perform(get("/noticias"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"page-noticias\"")))
+                .andExpect(content().string(containsString("Fique por dentro do que estamos invocando")))
+                .andExpect(content().string(not(containsString("Resenhas, comunicados de gravadoras e anúncios exclusivos"))))
                 .andExpect(content().string(containsString("Nenhuma notícia encontrada")))
                 .andExpect(content().string(containsString("/assets/divisor-edicoes.webp")));
+
+        mockMvc.perform(get("/js/script.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("news_section_sub: 'Fique por dentro do que estamos invocando'")))
+                .andExpect(content().string(containsString("news_section_sub: 'Stay tuned to what we are summoning'")))
+                .andExpect(content().string(not(containsString("Resenhas, comunicados de gravadoras e anúncios exclusivos"))))
+                .andExpect(content().string(not(containsString("Reviews, label press dispatches and exclusive declarations"))));
     }
 
     @Test
@@ -182,6 +191,8 @@ class NoticiaPublicControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"home-news-section\"")))
                 .andExpect(content().string(containsString("news-grid-duo--single")))
+                .andExpect(content().string(containsString("Fique por dentro do que estamos invocando")))
+                .andExpect(content().string(not(containsString("Resenhas, comunicados de gravadoras e anúncios exclusivos"))))
                 .andExpect(content().string(containsString("/noticias/" + salva.getSlug())));
     }
 
